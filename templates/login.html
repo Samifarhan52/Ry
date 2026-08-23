@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unified Multi-Role Login Portal | Rhythms College of Fine Arts</title>
+  <link rel="icon" type="image/jpg" href="{{ url_for('static', filename='images/logo.jpg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  <style>
+    .login-page-body { background: #0F172A; min-height: 100vh; color: white; display: flex; align-items: center; justify-content: center; }
+    .split-login-container { display: grid; grid-template-columns: 1.1fr 0.9fr; width: 100%; max-width: 1200px; min-height: 85vh; background: #1E293B; border-radius: 20px; overflow: hidden; border: 1px solid #334155; box-shadow: 0 25px 50px rgba(0,0,0,0.5); margin: 2rem; }
+    .login-left-col { padding: 3rem; display: flex; flex-direction: column; justify-content: space-between; }
+    .login-right-col { position: relative; background: url('{{ url_for("static", filename="images/hero_keyboard.jpg") }}') center/cover no-repeat; display: flex; align-items: flex-end; padding: 3rem; }
+    .login-right-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(180deg, rgba(15,23,42,0.3) 0%, rgba(15,23,42,0.92) 100%); }
+    
+    .role-tabs { display: flex; background: #0F172A; padding: 0.3rem; border-radius: 12px; gap: 0.3rem; margin-bottom: 2rem; border: 1px solid #334155; }
+    .role-tab { flex: 1; text-align: center; padding: 0.75rem 0.5rem; font-weight: 700; font-size: 0.85rem; border-radius: 8px; cursor: pointer; color: #94A3B8; transition: all 0.2s; }
+    .role-tab.active { background: var(--primary-red); color: white; box-shadow: 0 4px 12px rgba(211,47,47,0.3); }
+    
+    .password-wrapper { position: relative; }
+    .password-toggle-eye { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); cursor: pointer; color: #94A3B8; }
+    .password-toggle-eye:hover { color: #FFB300; }
+    
+    @media (max-width: 992px) {
+      .split-login-container { grid-template-columns: 1fr; }
+      .login-right-col { display: none; }
+    }
+  </style>
+</head>
+<body class="login-page-body">
+
+  <!-- Toast Notification Container (2s Auto Dismiss) -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <div class="split-login-container">
+    <!-- LEFT COLUMN: ROLE SELECTION & LOGIN FORM -->
+    <div class="login-left-col">
+      <div>
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem;">
+          <a href="/" class="brand-logo">
+            <img src="{{ url_for('static', filename='images/logo.jpg') }}" alt="Logo" style="height: 46px; border-radius: 50%;">
+            <div class="brand-title">
+              <span class="title" style="color: white;">Rhythms</span>
+              <span class="subtitle" style="color: var(--accent-gold);">College of Fine Arts</span>
+            </div>
+          </a>
+          <a href="/" style="color: #94A3B8; font-size: 0.85rem; font-weight: 600;"><i class="fas fa-home"></i> Live Site</a>
+        </div>
+
+        <!-- ROLE SELECTION TABS -->
+        <div class="role-tabs">
+          <div class="role-tab active" onclick="selectRole('admin', this)"><i class="fas fa-user-shield"></i> Admin</div>
+          <div class="role-tab" onclick="selectRole('faculty', this)"><i class="fas fa-chalkboard-teacher"></i> Faculty</div>
+          <div class="role-tab" onclick="selectRole('applicant', this)"><i class="fas fa-file-signature"></i> Applicant</div>
+          <div class="role-tab" onclick="selectRole('student', this)"><i class="fas fa-user-graduate"></i> Student</div>
+        </div>
+
+        <div id="roleHeaderDesc" style="margin-bottom: 1.5rem;">
+          <h3 id="roleTitleText" style="font-size: 1.6rem; color: white;">Admin Portal Login</h3>
+          <p id="roleSubText" style="color: #94A3B8; font-size: 0.88rem;">Enter administrator credentials to access college management system.</p>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <form id="roleLoginForm">
+          <input type="hidden" id="selectedRoleVal" value="admin">
+          
+          <div class="form-group">
+            <label id="userIDLabel" style="color: #E2E8F0;">Admin Username ID</label>
+            <input type="text" id="roleUserID" value="Rhythms" required style="background: #0F172A; border-color: #334155; color: white;">
+          </div>
+
+          <div class="form-group">
+            <label style="color: #E2E8F0;">Password</label>
+            <div class="password-wrapper">
+              <input type="password" id="rolePassword" value="2026" required style="background: #0F172A; border-color: #334155; color: white;">
+              <i id="rolePassEye" class="fas fa-eye password-toggle-eye" onclick="togglePasswordView('rolePassword', 'rolePassEye')"></i>
+            </div>
+          </div>
+
+          <div id="forgotPassLinkWrapper" style="margin-bottom: 1.5rem;">
+            <a href="javascript:void(0)" onclick="openModal('forgotPassModal')" style="color: #FFB300; font-size: 0.85rem; font-weight: 600;">Forgot Admin Password?</a>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%;">
+            <i class="fas fa-sign-in-alt"></i> Login to Portal
+          </button>
+        </form>
+
+        <!-- DASHBOARD CONTAINER (AFTER LOGIN SUCCESS FOR APPLICANT/STUDENT/FACULTY) -->
+        <div id="roleDashboardContainer" style="display: none; margin-top: 1.5rem; background: #0F172A; padding: 1.5rem; border-radius: 12px; border: 1px solid #334155;">
+          <h4 id="dashWelcomeTitle" style="color: var(--accent-gold); margin-bottom: 1rem;">Portal Dashboard</h4>
+          <div id="dashDetailsBox" style="color: #E2E8F0; font-size: 0.9rem; line-height: 1.7; margin-bottom: 1.5rem;"></div>
+
+          <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <button class="btn btn-gold" onclick="openModal('changeRolePassModal')">
+              <i class="fas fa-key"></i> Change Password
+            </button>
+            <button class="btn btn-outline" style="border-color: #EF4444; color: #EF4444;" onclick="logoutRolePortal()">
+              <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align: center; color: #64748B; font-size: 0.8rem; margin-top: 2rem;">
+        © 2026 Rhythms College of Fine Arts. All copyrights reserved to Rhythms.
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: BRAND & GALLERY SHOWCASE -->
+    <div class="login-right-col">
+      <div class="login-right-overlay"></div>
+      <div style="position: relative; z-index: 10;">
+        <div class="hero-tag" style="margin-bottom: 0.8rem;"><i class="fas fa-award"></i> Premier Fine Arts Academy</div>
+        <h2 style="font-size: 2.2rem; color: white; margin-bottom: 0.8rem;">Empowering Artists Across the Globe</h2>
+        <p style="color: rgba(255,255,255,0.85); font-size: 0.95rem; line-height: 1.6;">
+          Join over 4,500 students in 28 disciplines across 7 Bangalore branches and worldwide virtual classrooms.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORGOT PASSWORD SECURITY MODAL FOR ADMIN -->
+  <div id="forgotPassModal" class="modal-backdrop">
+    <div class="modal-box" style="background: #1E293B; color: white;">
+      <button class="modal-close" style="color: white;"><i class="fas fa-times"></i></button>
+      <div style="text-align: center; margin-bottom: 1.5rem;">
+        <span style="color: #FFB300; font-weight: 700; font-size: 0.85rem; text-transform: uppercase;">Identity Verification</span>
+        <h3 style="font-size: 1.6rem; color: white;">Security Question Check</h3>
+      </div>
+      <form id="forgotPassForm">
+        <div class="form-group">
+          <label style="color: #E2E8F0;">Security Question 1: Who made this website?</label>
+          <input type="text" id="q1Input" placeholder="Enter answer..." required style="background: #0F172A; border-color: #334155; color: white;">
+        </div>
+
+        <div class="form-group">
+          <label style="color: #E2E8F0;">Security Question 2: When was it?</label>
+          <input type="text" id="q2Input" placeholder="Enter answer..." required style="background: #0F172A; border-color: #334155; color: white;">
+        </div>
+
+        <button type="submit" class="btn btn-gold" style="width: 100%; margin-top: 1rem;">
+          <i class="fas fa-key"></i> Verify & Recover Access
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- CHANGE PASSWORD MODAL FOR LOGGED IN ROLE -->
+  <div id="changeRolePassModal" class="modal-backdrop">
+    <div class="modal-box" style="background: #1E293B; color: white;">
+      <button class="modal-close" style="color: white;"><i class="fas fa-times"></i></button>
+      <div style="text-align: center; margin-bottom: 1.5rem;">
+        <span style="color: #FFB300; font-weight: 700; font-size: 0.85rem; text-transform: uppercase;">Security Settings</span>
+        <h3 style="font-size: 1.6rem; color: white;">Change Password</h3>
+      </div>
+      <form id="changeRolePassForm">
+        <div class="form-group">
+          <label style="color: #E2E8F0;">New Password</label>
+          <div class="password-wrapper">
+            <input type="password" id="newRolePassVal" required style="background: #0F172A; border-color: #334155; color: white;">
+            <i id="toggleNewRolePassEye" class="fas fa-eye password-toggle-eye" onclick="togglePasswordView('newRolePassVal', 'toggleNewRolePassEye')"></i>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+          <i class="fas fa-save"></i> Save New Password
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    let activeRoleData = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      checkExistingSession();
+    });
+
+    async function checkExistingSession() {
+      try {
+        const res = await fetch('/api/me');
+        if (res.ok) {
+          const data = await res.json();
+          if (data.status === 'success' && data.role) {
+            const redirectUrl = data.role === 'admin' ? '/admin' : `/${data.role}`;
+            window.location.href = redirectUrl;
+          }
+        }
+      } catch (err) {
+        console.log("No active session.");
+      }
+    }
+
+    function togglePasswordView(inputId, eyeId) {
+      const input = document.getElementById(inputId);
+      const eye = document.getElementById(eyeId);
+      if (input.type === 'password') {
+        input.type = 'text';
+        eye.className = 'fas fa-eye-slash password-toggle-eye';
+      } else {
+        input.type = 'password';
+        eye.className = 'fas fa-eye password-toggle-eye';
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.innerText = message;
+
+      container.appendChild(toast);
+      setTimeout(() => toast.classList.add('show'), 30);
+
+      // Strictly dismiss in 2 SECONDS (2000ms)
+      setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 300);
+      }, 2000);
+    }
+
+    function selectRole(role, el) {
+      document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+      if (el) el.classList.add('active');
+
+      document.getElementById('selectedRoleVal').value = role;
+      document.getElementById('roleLoginForm').style.display = 'block';
+
+      const config = {
+        'admin': {
+          title: 'Admin Portal Login',
+          sub: 'Enter administrator credentials to access college management system.',
+          label: 'Admin Username ID',
+          userVal: 'Rhythms',
+          passVal: '2026',
+          forgot: true
+        },
+        'faculty': {
+          title: 'Faculty Portal Login',
+          sub: 'Access assigned student rosters, schedules, and grading desks.',
+          label: 'Faculty ID Number',
+          userVal: 'FAC-101',
+          passVal: 'faculty123',
+          forgot: false
+        },
+        'applicant': {
+          title: 'Applicant Track Portal',
+          sub: 'Login with your Applicant ID to check admission status & updates.',
+          label: 'Applicant Reference ID',
+          userVal: 'APP-1001',
+          passVal: 'app123',
+          forgot: false
+        },
+        'student': {
+          title: 'Student Portal Login',
+          sub: 'Access enrolled course schedules, fee receipts, and certificates.',
+          label: 'Student Registration ID',
+          userVal: 'STD-2026-01',
+          passVal: 'student123',
+          forgot: false
+        }
+      };
+
+      const cfg = config[role] || config['admin'];
+      document.getElementById('roleTitleText').innerText = cfg.title;
+      document.getElementById('roleSubText').innerText = cfg.sub;
+      document.getElementById('userIDLabel').innerText = cfg.label;
+      document.getElementById('roleUserID').value = cfg.userVal;
+      document.getElementById('rolePassword').value = cfg.passVal;
+      document.getElementById('forgotPassLinkWrapper').style.display = cfg.forgot ? 'block' : 'none';
+    }
+
+    document.getElementById('roleLoginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const role = document.getElementById('selectedRoleVal').value;
+      const user_id = document.getElementById('roleUserID').value.trim();
+      const password = document.getElementById('rolePassword').value.trim();
+
+      try {
+        const res = await fetch('/api/login/role', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ role, user_id, password })
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+          showToast(data.message, 'success');
+          const targetUrl = data.redirect || (role === 'admin' ? '/admin' : `/${role}`);
+          setTimeout(() => window.location.href = targetUrl, 400);
+        } else {
+          showToast(data.message, 'error');
+        }
+      } catch (err) {
+        showToast("Error connecting to login portal.", 'error');
+      }
+    });
+
+    /* Change Password Form Submit */
+    document.getElementById('changeRolePassForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!activeRoleData) return;
+
+      const new_password = document.getElementById('newRolePassVal').value.trim();
+      try {
+        const res = await fetch('/api/change-password/role', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ role: activeRoleData.role, user_id: activeRoleData.user_id, new_password })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showToast(data.message, 'success');
+          document.getElementById('changeRolePassModal').classList.remove('active');
+          document.getElementById('changeRolePassForm').reset();
+        } else {
+          showToast(data.message, 'error');
+        }
+      } catch (err) {
+        showToast("Error updating password.", 'error');
+      }
+    });
+
+    /* Forgot Password Verification Submit */
+    document.getElementById('forgotPassForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const q1 = document.getElementById('q1Input').value.trim();
+      const q2 = document.getElementById('q2Input').value.trim();
+
+      try {
+        const res = await fetch('/admin/api/forgot-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ q1, q2 })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showToast(data.message, 'success');
+          document.getElementById('forgotPassModal').classList.remove('active');
+          setTimeout(() => window.location.href = '/admin', 500);
+        } else {
+          showToast(data.message, 'error');
+        }
+      } catch (err) {
+        showToast("Verification error.", 'error');
+      }
+    });
+
+    async function logoutRolePortal() {
+      try {
+        await fetch('/api/logout', { method: 'POST' });
+      } catch (e) {}
+      activeRoleData = null;
+      document.getElementById('roleDashboardContainer').style.display = 'none';
+      document.getElementById('roleLoginForm').style.display = 'block';
+      showToast("Logged out from portal.", 'info');
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('active');
+    }
+
+    document.querySelectorAll('.modal-close').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('active'));
+      });
+    });
+  </script>
+</body>
+</html>

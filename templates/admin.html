@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin CMS Dashboard | Rhythms College of Fine Arts</title>
+  <link rel="icon" type="image/jpg" href="{{ url_for('static', filename='images/logo.jpg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  <style>
+    .admin-body { background: #0F172A; color: #F8FAFC; min-height: 100vh; font-family: 'Plus Jakarta Sans', sans-serif; }
+    .admin-login-wrapper { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 1.5rem; }
+    .admin-login-card { background: #1E293B; border: 1px solid #334155; border-radius: 16px; padding: 2.5rem; width: 100%; max-width: 440px; box-shadow: 0 20px 40px rgba(0,0,0,0.5); }
+    .password-wrapper { position: relative; }
+    .password-toggle-eye { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); cursor: pointer; color: #94A3B8; }
+    .password-toggle-eye:hover { color: #FFB300; }
+    
+    .admin-dashboard-layout { display: flex; min-height: 100vh; }
+    .admin-sidebar { width: 260px; background: #1E293B; border-right: 1px solid #334155; padding: 1.5rem; display: flex; flex-direction: column; justify-content: space-between; }
+    .admin-nav { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1.5rem; }
+    .admin-nav-item a { display: flex; align-items: center; gap: 0.8rem; padding: 0.8rem 1rem; border-radius: 8px; font-weight: 600; font-size: 0.9rem; color: #94A3B8; transition: all 0.2s; }
+    .admin-nav-item.active a, .admin-nav-item a:hover { background: #D32F2F; color: white; }
+    
+    .admin-main { flex: 1; padding: 2rem; overflow-y: auto; background: #0F172A; }
+    .admin-topbar { display: flex; align-items: center; justify-content: space-between; background: #1E293B; border: 1px solid #334155; border-radius: 12px; padding: 1rem 1.5rem; margin-bottom: 2rem; }
+    
+    .admin-card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1.2rem; margin-bottom: 2rem; }
+    .admin-stat-card { background: #1E293B; border: 1px solid #334155; border-radius: 12px; padding: 1.2rem; display: flex; align-items: center; gap: 1rem; }
+    .admin-stat-icon { width: 44px; height: 44px; border-radius: 10px; background: rgba(211,47,47,0.15); color: #FF6659; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+    
+    .admin-table-wrapper { background: #1E293B; border: 1px solid #334155; border-radius: 12px; overflow: hidden; margin-top: 1.5rem; }
+    .admin-table { width: 100%; border-collapse: collapse; text-align: left; }
+    .admin-table th { background: #0F172A; color: #94A3B8; padding: 0.9rem 1.1rem; font-size: 0.8rem; text-transform: uppercase; font-weight: 700; border-bottom: 1px solid #334155; }
+    .admin-table td { padding: 0.9rem 1.1rem; border-bottom: 1px solid #334155; font-size: 0.88rem; color: #E2E8F0; }
+    .admin-table tr:hover { background: rgba(255,255,255,0.02); }
+
+    .btn-action-sm { padding: 0.25rem 0.6rem; font-size: 0.75rem; border-radius: 6px; font-weight: 700; cursor: pointer; border: none; margin-right: 0.2rem; }
+    .btn-confirm-seat { background: #10B981; color: white; }
+    .btn-pending-seat { background: #F59E0B; color: white; }
+    .btn-cancel-seat { background: #EF4444; color: white; }
+  </style>
+</head>
+<body class="admin-body">
+
+  <!-- Toast Notification Container (2s Auto Dismiss) -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- DASHBOARD CMS LAYOUT -->
+  <div id="adminDashboardLayout" class="admin-dashboard-layout" style="display: flex;">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+      <div>
+        <div style="display: flex; align-items: center; gap: 0.8rem;">
+          <img src="{{ url_for('static', filename='images/logo.jpg') }}" alt="Logo" style="height: 40px; border-radius: 50%;">
+          <div>
+            <h4 style="color: white; font-size: 1rem;">Rhythms CMS</h4>
+            <span style="color: #FFB300; font-size: 0.72rem; font-weight: 700;">ADMIN PANEL</span>
+          </div>
+        </div>
+
+        <ul class="admin-nav">
+          <li class="admin-nav-item active"><a href="javascript:void(0)" onclick="switchAdminTab('overview', this)"><i class="fas fa-chart-pie"></i> Overview</a></li>
+          <li class="admin-nav-item"><a href="javascript:void(0)" onclick="switchAdminTab('applications', this)"><i class="fas fa-file-signature"></i> Manage Applicants</a></li>
+          <li class="admin-nav-item"><a href="javascript:void(0)" onclick="switchAdminTab('students', this)"><i class="fas fa-user-graduate"></i> Enrolled Students</a></li>
+          <li class="admin-nav-item"><a href="javascript:void(0)" onclick="switchAdminTab('faculty', this)"><i class="fas fa-chalkboard-teacher"></i> Faculty Directory</a></li>
+          <li class="admin-nav-item"><a href="javascript:void(0)" onclick="switchAdminTab('courses', this)"><i class="fas fa-book"></i> Course Catalog</a></li>
+          <li class="admin-nav-item"><a href="javascript:void(0)" onclick="switchAdminTab('branches', this)"><i class="fas fa-building-columns"></i> Branch Centers</a></li>
+          <li class="admin-nav-item"><a href="javascript:void(0)" onclick="switchAdminTab('certificates', this)"><i class="fas fa-certificate"></i> Certificates</a></li>
+          <li class="admin-nav-item"><a href="javascript:void(0)" onclick="switchAdminTab('logs', this)"><i class="fas fa-shield-alt"></i> Audit Logs</a></li>
+          <li class="admin-nav-item"><a href="javascript:void(0)" onclick="openModal('changePassModal')"><i class="fas fa-key"></i> Change Password</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <a href="/" target="_blank" class="btn btn-outline-white" style="width: 100%; margin-bottom: 0.8rem;">
+          <i class="fas fa-external-link-alt"></i> View Live Site
+        </a>
+        <button class="btn btn-outline" style="width: 100%; border-color: #EF4444; color: #EF4444;" onclick="adminLogout()">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+      <div class="admin-topbar">
+        <div>
+          <h3 id="adminTabTitle" style="color: white; font-size: 1.4rem;">Dashboard Overview</h3>
+          <span style="color: #94A3B8; font-size: 0.82rem;">Real-Time Fine Arts College Management System</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 1.2rem;">
+          <div style="display: flex; align-items: center; gap: 0.7rem; background: rgba(255,255,255,0.05); padding: 0.3rem 0.8rem; border-radius: 99px; border: 1px solid #334155;">
+            <img src="{{ url_for('static', filename='images/logo.jpg') }}" alt="Avatar" style="width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid #FFB300;">
+            <span style="color: white; font-weight: 700; font-size: 0.85rem;">Administrator</span>
+          </div>
+          <span style="background: rgba(16,185,129,0.15); color: #10B981; padding: 0.38rem 0.8rem; border-radius: 99px; font-weight: 700; font-size: 0.8rem;">
+            <i class="fas fa-circle" style="font-size: 0.6rem;"></i> System Live
+          </span>
+        </div>
+      </div>
+
+      <!-- TAB 1: OVERVIEW -->
+      <div id="adminTab-overview">
+        <div class="admin-card-grid">
+          <div class="admin-stat-card">
+            <div class="admin-stat-icon"><i class="fas fa-file-invoice"></i></div>
+            <div><h3 id="statApplications" style="color: white; font-size: 1.6rem;">0</h3><p style="color: #94A3B8; font-size: 0.78rem;">Applicants</p></div>
+          </div>
+          <div class="admin-stat-card">
+            <div class="admin-stat-icon"><i class="fas fa-user-graduate"></i></div>
+            <div><h3 id="statStudents" style="color: white; font-size: 1.6rem;">0</h3><p style="color: #94A3B8; font-size: 0.78rem;">Students</p></div>
+          </div>
+          <div class="admin-stat-card">
+            <div class="admin-stat-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+            <div><h3 id="statFaculty" style="color: white; font-size: 1.6rem;">0</h3><p style="color: #94A3B8; font-size: 0.78rem;">Faculty</p></div>
+          </div>
+          <div class="admin-stat-card">
+            <div class="admin-stat-icon"><i class="fas fa-music"></i></div>
+            <div><h3 id="statCourses" style="color: white; font-size: 1.6rem;">0</h3><p style="color: #94A3B8; font-size: 0.78rem;">Courses</p></div>
+          </div>
+          <div class="admin-stat-card">
+            <div class="admin-stat-icon"><i class="fas fa-building"></i></div>
+            <div><h3 id="statBranches" style="color: white; font-size: 1.6rem;">0</h3><p style="color: #94A3B8; font-size: 0.78rem;">Branches</p></div>
+          </div>
+        </div>
+
+        <h4 style="color: white; margin-bottom: 1rem;">Recent System Activity</h4>
+        <div class="admin-table-wrapper">
+          <table class="admin-table">
+            <thead>
+              <tr><th>Timestamp</th><th>Action Record</th><th>User Role</th></tr>
+            </thead>
+            <tbody id="overviewLogsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 2: APPLICANTS MANAGER (SEAT CONFIRM / PENDING / CANCEL) -->
+      <div id="adminTab-applications" style="display: none;">
+        <h4 style="color: white; margin-bottom: 1rem;">Applicant Management & Seat Allocation</h4>
+        <div class="admin-table-wrapper">
+          <table class="admin-table">
+            <thead>
+              <tr><th>App ID</th><th>Student Name</th><th>Course & Center</th><th>Status</th><th>Seat Action Controls</th></tr>
+            </thead>
+            <tbody id="applicationsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 3: ENROLLED STUDENTS -->
+      <div id="adminTab-students" style="display: none;">
+        <h4 style="color: white; margin-bottom: 1rem;">Enrolled Students Database (Converted from Confirmed Applicants)</h4>
+        <div class="admin-table-wrapper">
+          <table class="admin-table">
+            <thead>
+              <tr><th>Student ID</th><th>Applicant ID</th><th>Name</th><th>Course</th><th>Branch</th><th>Attendance</th><th>Fee Status</th></tr>
+            </thead>
+            <tbody id="studentsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 4: FACULTY DIRECTORY -->
+      <div id="adminTab-faculty" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+          <h4 style="color: white;">Faculty Credentials Directory</h4>
+          <button class="btn btn-gold" onclick="openModal('addFacultyModal')"><i class="fas fa-plus"></i> Create Faculty Account</button>
+        </div>
+        <div class="admin-table-wrapper">
+          <table class="admin-table">
+            <thead>
+              <tr><th>Faculty ID</th><th>Name</th><th>Department</th><th>Email</th><th>Password</th></tr>
+            </thead>
+            <tbody id="facultyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 5: COURSES MANAGER -->
+      <div id="adminTab-courses" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+          <h4 style="color: white;">Live Course Catalog (CRUD)</h4>
+          <button class="btn btn-gold" onclick="openModal('addCourseModal')"><i class="fas fa-plus"></i> Add New Course</button>
+        </div>
+        <div class="admin-table-wrapper">
+          <table class="admin-table">
+            <thead>
+              <tr><th>ID</th><th>Course Name</th><th>Category</th><th>Level</th><th>Action</th></tr>
+            </thead>
+            <tbody id="coursesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 6: BRANCHES MANAGER -->
+      <div id="adminTab-branches" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+          <h4 style="color: white;">Live Branch Centers (CRUD)</h4>
+          <button class="btn btn-gold" onclick="openModal('addBranchModal')"><i class="fas fa-plus"></i> Add New Branch</button>
+        </div>
+        <div class="admin-table-wrapper">
+          <table class="admin-table">
+            <thead>
+              <tr><th>Branch Name</th><th>Address</th><th>Phone</th><th>Action</th></tr>
+            </thead>
+            <tbody id="branchesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 7: CERTIFICATES -->
+      <div id="adminTab-certificates" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+          <h4 style="color: white;">Certificate Verification Registry</h4>
+          <button class="btn btn-gold" onclick="openModal('addCertModal')"><i class="fas fa-plus"></i> Add Certificate Record</button>
+        </div>
+        <div class="admin-table-wrapper">
+          <table class="admin-table">
+            <thead>
+              <tr><th>Reg Code</th><th>Student Name</th><th>Course</th><th>Grade</th></tr>
+            </thead>
+            <tbody id="certificatesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 8: AUDIT LOGS -->
+      <div id="adminTab-logs" style="display: none;">
+        <h4 style="color: white; margin-bottom: 1rem;">System Audit Trail</h4>
+        <div class="admin-table-wrapper">
+          <table class="admin-table">
+            <thead>
+              <tr><th>Timestamp</th><th>Action Detail</th><th>User Initiator</th></tr>
+            </thead>
+            <tbody id="auditLogsTableBody"></tbody>
+          </table>
+        <!-- FOOTER -->
+        <footer style="margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid #334155; text-align: center; color: #94A3B8; font-size: 0.85rem;">
+          <p>© 2026 Rhythms College of Fine Arts. All copyrights reserved to Rhythms.</p>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODALS -->
+
+  <!-- 1. FORGOT PASSWORD MODAL -->
+  <div id="forgotPassModal" class="modal-backdrop">
+    <div class="modal-box" style="background: #1E293B; color: white;">
+      <button class="modal-close" style="color: white;"><i class="fas fa-times"></i></button>
+      <div style="text-align: center; margin-bottom: 1.5rem;">
+        <span style="color: #FFB300; font-weight: 700; font-size: 0.85rem; text-transform: uppercase;">Identity Verification</span>
+        <h3 style="font-size: 1.6rem; color: white;">Security Question Check</h3>
+      </div>
+      <form id="forgotPassForm">
+        <div class="form-group">
+          <label style="color: #E2E8F0;">Security Question 1: Who made this website?</label>
+          <input type="text" id="q1Input" placeholder="Enter answer..." required style="background: #0F172A; border-color: #334155; color: white;">
+        </div>
+
+        <div class="form-group">
+          <label style="color: #E2E8F0;">Security Question 2: When was it?</label>
+          <input type="text" id="q2Input" placeholder="Enter answer..." required style="background: #0F172A; border-color: #334155; color: white;">
+        </div>
+
+        <button type="submit" class="btn btn-gold" style="width: 100%; margin-top: 1rem;">
+          <i class="fas fa-key"></i> Verify Security Answers
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. CHANGE PASSWORD MODAL -->
+  <div id="changePassModal" class="modal-backdrop">
+    <div class="modal-box" style="background: #1E293B; color: white;">
+      <button class="modal-close" style="color: white;"><i class="fas fa-times"></i></button>
+      <h3 style="font-size: 1.6rem; color: white; margin-bottom: 1.5rem;">Change Admin Password</h3>
+      <form id="changePassForm">
+        <div class="form-group">
+          <label style="color: #E2E8F0;">New Password</label>
+          <div class="password-wrapper">
+            <input type="password" id="newPassVal" required style="background: #0F172A; border-color: #334155; color: white;">
+            <i id="toggleNewPassEye" class="fas fa-eye password-toggle-eye" onclick="togglePasswordView('newPassVal', 'toggleNewPassEye')"></i>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+          <i class="fas fa-save"></i> Save New Password
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. ADD FACULTY ACCOUNT MODAL -->
+  <div id="addFacultyModal" class="modal-backdrop">
+    <div class="modal-box" style="background: #1E293B; color: white;">
+      <button class="modal-close" style="color: white;"><i class="fas fa-times"></i></button>
+      <h3 style="font-size: 1.5rem; color: white; margin-bottom: 1.5rem;">Create Faculty Credentials</h3>
+      <form id="addFacultyForm">
+        <div class="form-group"><label style="color: white;">Faculty Full Name</label><input type="text" name="name" placeholder="e.g. Pt. Ravindra Kumar" required style="background: #0F172A; color: white;"></div>
+        <div class="form-group"><label style="color: white;">Department / Specialization</label><input type="text" name="dept" placeholder="e.g. Keyboard & Western Music" required style="background: #0F172A; color: white;"></div>
+        <div class="form-group"><label style="color: white;">Faculty Password</label><input type="text" name="password" value="faculty123" required style="background: #0F172A; color: white;"></div>
+        <button type="submit" class="btn btn-gold" style="width: 100%;">Create Faculty Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. ADD COURSE MODAL -->
+  <div id="addCourseModal" class="modal-backdrop">
+    <div class="modal-box" style="background: #1E293B; color: white;">
+      <button class="modal-close" style="color: white;"><i class="fas fa-times"></i></button>
+      <h3 style="font-size: 1.5rem; color: white; margin-bottom: 1.5rem;">Add New Fine Arts Course</h3>
+      <form id="addCourseForm">
+        <div class="form-group"><label style="color: white;">Course Name</label><input type="text" name="name" required style="background: #0F172A; color: white;"></div>
+        <div class="form-group">
+          <label style="color: white;">Category</label>
+          <select name="category" style="background: #0F172A; color: white;">
+            <option value="diploma">Diploma Program</option>
+            <option value="diversified">Diversified Program</option>
+            <option value="online">Online Program</option>
+            <option value="certification">Certification</option>
+          </select>
+        </div>
+        <div class="form-group"><label style="color: white;">Level</label><input type="text" name="level" placeholder="e.g. Grade 1 to 8" required style="background: #0F172A; color: white;"></div>
+        <div class="form-group"><label style="color: white;">Certification</label><input type="text" name="certification" placeholder="e.g. Trinity Board" required style="background: #0F172A; color: white;"></div>
+        <div class="form-group"><label style="color: white;">Description</label><textarea name="description" rows="3" required style="background: #0F172A; color: white;"></textarea></div>
+        <button type="submit" class="btn btn-gold" style="width: 100%;">Add Course to Live Site</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. ADD BRANCH MODAL -->
+  <div id="addBranchModal" class="modal-backdrop">
+    <div class="modal-box" style="background: #1E293B; color: white;">
+      <button class="modal-close" style="color: white;"><i class="fas fa-times"></i></button>
+      <h3 style="font-size: 1.5rem; color: white; margin-bottom: 1.5rem;">Add New Branch Center</h3>
+      <form id="addBranchForm">
+        <div class="form-group"><label style="color: white;">Branch Name</label><input type="text" name="name" placeholder="e.g. Whitefield Branch" required style="background: #0F172A; color: white;"></div>
+        <div class="form-group"><label style="color: white;">Address</label><input type="text" name="address" required style="background: #0F172A; color: white;"></div>
+        <div class="form-group"><label style="color: white;">Phone</label><input type="text" name="phone" required style="background: #0F172A; color: white;"></div>
+        <div class="form-group"><label style="color: white;">Email</label><input type="email" name="email" required style="background: #0F172A; color: white;"></div>
+        <button type="submit" class="btn btn-gold" style="width: 100%;">Add Branch to Live Site</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 6. ADD CERTIFICATE MODAL -->
+  <div id="addCertModal" class="modal-backdrop">
+    <div class="modal-box" style="background: #1E293B; color: white;">
+      <button class="modal-close" style="color: white;"><i class="fas fa-times"></i></button>
+      <h3 style="font-size: 1.5rem; color: white; margin-bottom: 1.5rem;">Add Certificate Record</h3>
+      <form id="addCertForm">
+        <div class="form-group"><label style="color: white;">Registration Code</label><input type="text" name="cert_code" placeholder="e.g. RHY-2026-101" required style="background: #0F172A; color: white; text-transform: uppercase;"></div>
+        <div class="form-group"><label style="color: white;">Student Name</label><input type="text" name="student" required style="background: #0F172A; color: white;"></div>
+        <div class="form-group"><label style="color: white;">Course</label><input type="text" name="course" required style="background: #0F172A; color: white;"></div>
+        <div class="form-group"><label style="color: white;">Grade / Honor</label><input type="text" name="grade" placeholder="e.g. Distinction" required style="background: #0F172A; color: white;"></div>
+        <button type="submit" class="btn btn-gold" style="width: 100%;">Save to Registry</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 7. INSPECT APPLICANT MODAL -->
+  <div id="inspectApplicantModal" class="modal-backdrop">
+    <div class="modal-box" style="background: #1E293B; color: white; max-width: 600px;">
+      <button class="modal-close" style="color: white;"><i class="fas fa-times"></i></button>
+      <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; border-bottom: 1px solid #334155; padding-bottom: 1rem;">
+        <img id="inspectAvatarImg" src="{{ url_for('static', filename='images/logo.jpg') }}" alt="Applicant" style="width: 54px; height: 54px; border-radius: 50%; object-fit: cover; border: 2px solid #FFB300;">
+        <div>
+          <h3 id="inspectName" style="color: white; font-size: 1.4rem; margin: 0;">Applicant Details</h3>
+          <span id="inspectID" style="color: #FFB300; font-size: 0.82rem; font-weight: 700;">APP-1001</span>
+        </div>
+      </div>
+
+      <div id="inspectBodyBox" style="color: #E2E8F0; font-size: 0.9rem; line-height: 1.8; margin-bottom: 1.5rem;"></div>
+
+      <div style="display: flex; gap: 0.8rem; flex-wrap: wrap;">
+        <button id="inspectMsgBtn" class="btn btn-gold" style="flex: 1;"><i class="fas fa-envelope"></i> Send Direct Note</button>
+        <button id="inspectConfirmBtn" class="btn-action-sm btn-confirm-seat" style="padding: 0.6rem 1rem; font-size: 0.85rem;"><i class="fas fa-check-circle"></i> Confirm Seat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. SEND DIRECT MESSAGE TO APPLICANT MODAL -->
+  <div id="sendApplicantMsgModal" class="modal-backdrop">
+    <div class="modal-box" style="background: #1E293B; color: white;">
+      <button class="modal-close" style="color: white;"><i class="fas fa-times"></i></button>
+      <h3 style="font-size: 1.5rem; color: white; margin-bottom: 0.5rem;"><i class="fas fa-paper-plane" style="color: #FFB300;"></i> Send Note / Email Notice</h3>
+      <p style="color: #94A3B8; font-size: 0.85rem; margin-bottom: 1.5rem;">Directly post a message or request to the applicant's dashboard.</p>
+      
+      <form id="sendApplicantMsgForm">
+        <input type="hidden" id="msgTargetAppID">
+        <div class="form-group">
+          <label style="color: #E2E8F0;">Recipient Applicant ID</label>
+          <input type="text" id="msgTargetAppDisplay" readonly style="background: #0F172A; color: #FFB300; font-weight: 700;">
+        </div>
+        <div class="form-group">
+          <label style="color: #E2E8F0;">Message / Action Request Text</label>
+          <textarea id="msgContentText" rows="4" placeholder="e.g. Please re-upload clear Aadhaar ID proof document..." required style="background: #0F172A; color: white; border-color: #334155;"></textarea>
+        </div>
+        <button type="submit" class="btn btn-gold" style="width: 100%;"><i class="fas fa-paper-plane"></i> Send Message to Applicant</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+</body>
+</html>

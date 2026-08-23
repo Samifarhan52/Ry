@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rhythms College of Fine Arts | Premier Music, Dance & Visual Arts Academy Bengaluru</title>
+  <meta name="description" content="Rhythms College of Fine Arts is an ISO certified premier fine arts college in Bangalore with 7 branches, offering university-recognized music, dance, and fine arts courses for over two decades.">
+  <link rel="icon" type="image/jpg" href="{{ url_for('static', filename='images/logo.jpg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- TOP ANNOUNCEMENT BAR -->
+  <div class="top-bar">
+    <div class="container">
+      <div class="top-bar-info">
+        <span><i class="fas fa-phone-alt"></i> +91 9902789600 / 9482009314</span>
+        <span><i class="fas fa-envelope"></i> admin@rhythmsbangalore.com</span>
+        <span><i class="fas fa-award"></i> ISO Certified Premier Fine Arts Institution</span>
+      </div>
+      <div class="top-bar-links">
+        <a href="javascript:void(0)" onclick="openModal('inquiryModal')">INFO REQUEST</a>
+        <a href="javascript:void(0)" onclick="openModal('applyModal')">APPLY NOW</a>
+        <a href="/login" style="background: var(--accent-gold); color: #0F172A; font-weight: 800; border-radius: 4px; padding: 0.2rem 0.6rem;"><i class="fas fa-user-lock"></i> PORTAL LOGIN</a>
+        <a href="javascript:void(0)" onclick="openModal('paymentModal')" class="top-bar-badge">PAYMENT GATEWAY</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING PREMIER HEADER WRAPPER -->
+  <div class="header-wrapper-outer">
+    <div class="container">
+      <header class="main-header">
+        <div class="header-wrapper">
+          <a href="/" class="brand-logo">
+            <img src="{{ url_for('static', filename='images/logo.jpg') }}" alt="Rhythms College Emblem">
+            <div class="brand-title">
+              <span class="title">Rhythms</span>
+              <span class="subtitle">College of Fine Arts • "Silver Jubilee"</span>
+            </div>
+          </a>
+
+          <!-- MAIN DROPDOWN MATRIX -->
+          <ul class="nav-menu">
+            <!-- 1. HOME -->
+            <li class="nav-item"><a href="#home" class="nav-link">Home</a></li>
+
+            <!-- 2. ABOUT US -->
+            <li class="nav-item dropdown">
+              <a href="#about" class="nav-link">About Us <i class="fas fa-chevron-down"></i></a>
+              <ul class="dropdown-menu">
+                <li><a href="#about-whoweare" class="dropdown-item">Who We Are? <i class="fas fa-angle-right"></i></a></li>
+                <li><a href="#about-chairman" class="dropdown-item">Founder - Chairman <i class="fas fa-angle-right"></i></a></li>
+                <li><a href="#about-directorsnote" class="dropdown-item">Director's Note <i class="fas fa-angle-right"></i></a></li>
+                <li><a href="#about-advisory" class="dropdown-item">Advisory Panel <i class="fas fa-angle-right"></i></a></li>
+                <li><a href="#about-faculty" class="dropdown-item">Faculty <i class="fas fa-angle-right"></i></a></li>
+                <li><a href="javascript:void(0)" onclick="openContentModal('Media Reviews', 'Rhythms College of Fine Arts has been widely acclaimed across national television, cultural press, and international music journals for over two decades of fine arts excellence.', 'Press & Media')" class="dropdown-item">Media Reviews <i class="fas fa-angle-right"></i></a></li>
+                <li><a href="javascript:void(0)" onclick="openVideoModal('Maestro Guest Talk Series', 'dQw4w9WgXcQ')" class="dropdown-item">Guest Talk <i class="fas fa-angle-right"></i></a></li>
+              </ul>
+            </li>
+
+            <!-- 3. WE OFFER -->
+            <li class="nav-item dropdown">
+              <a href="#we-offer" class="nav-link">We Offer <i class="fas fa-chevron-down"></i></a>
+              <ul class="dropdown-menu">
+                <li><a href="#we-offer" class="dropdown-item">Diplomas <i class="fas fa-angle-right"></i></a></li>
+                <li><a href="#we-offer" class="dropdown-item">Diversified Programs <i class="fas fa-angle-right"></i></a></li>
+                <li><a href="#we-offer" class="dropdown-item">Online Programs <i class="fas fa-angle-right"></i></a></li>
+                <li><a href="#we-offer" class="dropdown-item">Certification <i class="fas fa-angle-right"></i></a></li>
+                <li><a href="#exam-boards" class="dropdown-item">Associated Boards Exam <i class="fas fa-angle-right"></i></a></li>
+              </ul>
+            </li>
+
+            <!-- 4. FACILITIES -->
+            <li class="nav-item dropdown">
+              <a href="#facilities" class="nav-link">Facilities <i class="fas fa-chevron-down"></i></a>
+              <ul class="dropdown-menu">
+                <li><a href="#facilities" class="dropdown-item">Amenities <i class="fas fa-angle-right"></i></a></li>
+                <li><a href="#facilities" class="dropdown-item">Opportunities <i class="fas fa-angle-right"></i></a></li>
+                <li><a href="#facilities" class="dropdown-item">Jam Room <i class="fas fa-angle-right"></i></a></li>
+                <li><a href="#facilities" class="dropdown-item">Studio <i class="fas fa-angle-right"></i></a></li>
+                <li><a href="#facilities" class="dropdown-item">Auditorium <i class="fas fa-angle-right"></i></a></li>
+                <li><a href="javascript:void(0)" onclick="openContentModal('Rhythms Music & Fine Arts Shop', 'Official instrument sales, grade examination textbooks, sheet music, tuning devices, and traditional dance costumes available at all 7 centers.', 'Official Shop')" class="dropdown-item">Shop <i class="fas fa-angle-right"></i></a></li>
+              </ul>
+            </li>
+
+            <!-- 5. EVENTS -->
+            <li class="nav-item dropdown">
+              <a href="#events" class="nav-link">Events <i class="fas fa-chevron-down"></i></a>
+              <ul class="dropdown-menu">
+                <li><a href="#events" class="dropdown-item">Academic Events <i class="fas fa-angle-right"></i></a></li>
+                <li><a href="#events" class="dropdown-item">Cultural Fests <i class="fas fa-angle-right"></i></a></li>
+                <li><a href="#events" class="dropdown-item">Awards & Recognition <i class="fas fa-angle-right"></i></a></li>
+                <li><a href="#events" class="dropdown-item">Students Club Activities <i class="fas fa-angle-right"></i></a></li>
+              </ul>
+            </li>
+
+            <!-- 6. WHAT'S ON -->
+            <li class="nav-item dropdown">
+              <a href="#whatson" class="nav-link">What's On <i class="fas fa-chevron-down"></i></a>
+              <ul class="dropdown-menu">
+                <li><a href="javascript:void(0)" onclick="openContentModal('Live Auditions 2026', 'Auditions for Silver Jubilee Youth Symphony & State Stage Recitals are open. Register at your nearest branch.', 'Auditions Open')" class="dropdown-item">Auditions <i class="fas fa-angle-right"></i></a></li>
+                <li><a href="#events" class="dropdown-item">Upcoming Events <i class="fas fa-angle-right"></i></a></li>
+                <li><a href="#exam-boards" class="dropdown-item">Exams Related <i class="fas fa-angle-right"></i></a></li>
+                <li><a href="javascript:void(0)" onclick="openContentModal('Chairman Interactive Sessions', 'Interactive mentoring and masterclass sessions conducted monthly by Founder - Chairman.', 'Chairman Masterclasses')" class="dropdown-item">Chairman Sessions <i class="fas fa-angle-right"></i></a></li>
+                <li><a href="#events" class="dropdown-item">Achievers <i class="fas fa-angle-right"></i></a></li>
+                <li><a href="#events" class="dropdown-item">Testimonials <i class="fas fa-angle-right"></i></a></li>
+                <li><a href="javascript:void(0)" onclick="openContentModal('Alumni Speaks & Success Stories', 'Hear how Rhythms alumni achieved international acclaim in music production, playback singing, and classical dance.', 'Alumni Desk')" class="dropdown-item">Alumni Speaks <i class="fas fa-angle-right"></i></a></li>
+              </ul>
+            </li>
+
+            <!-- 7. JOIN HANDS -->
+            <li class="nav-item dropdown">
+              <a href="javascript:void(0)" class="nav-link">Join Hands <i class="fas fa-chevron-down"></i></a>
+              <ul class="dropdown-menu right-align">
+                <li><a href="javascript:void(0)" onclick="openModal('applyModal', '', 'Franchise Partner Request')" class="dropdown-item">Apply for Center / Franchise <i class="fas fa-angle-right"></i></a></li>
+                <li><a href="javascript:void(0)" onclick="openModal('inquiryModal')" class="dropdown-item">Corporate Packages <i class="fas fa-angle-right"></i></a></li>
+                <li><a href="javascript:void(0)" onclick="openModal('inquiryModal')" class="dropdown-item">Partner & Affiliation <i class="fas fa-angle-right"></i></a></li>
+              </ul>
+            </li>
+
+            <!-- 8. CONTACT (PERFECT RIGHT ALIGNED DROPDOWN) -->
+            <li class="nav-item dropdown">
+              <a href="#branches" class="nav-link">Contact <i class="fas fa-chevron-down"></i></a>
+              <ul class="dropdown-menu right-align">
+                <li><a href="#branches" class="dropdown-item">Our Branches <i class="fas fa-angle-right"></i></a></li>
+                <li><a href="javascript:void(0)" onclick="openContentModal('Worldwide Exam Centres', 'Rhythms conducts international examination sessions across centers in India, UK, UAE, Singapore, Malaysia, and USA.', 'Global Hubs')" class="dropdown-item">Worldwide Exam Centres <i class="fas fa-angle-right"></i></a></li>
+                <li><a href="javascript:void(0)" onclick="openContentModal('Info For Foreign Students', 'Rhythms offers dedicated international student counseling, credit transfers, and 1-on-1 virtual live classrooms for overseas aspirants.', 'Overseas Desk')" class="dropdown-item">Info For Foreign Students <i class="fas fa-angle-right"></i></a></li>
+                <li><a href="javascript:void(0)" onclick="openModal('certValidationModal')" class="dropdown-item">Certificate Validation <i class="fas fa-angle-right"></i></a></li>
+                <li><a href="javascript:void(0)" onclick="openModal('careersModal')" class="dropdown-item">Career Opportunities <i class="fas fa-angle-right"></i></a></li>
+                <li><a href="javascript:void(0)" onclick="openModal('inquiryModal')" class="dropdown-item">Info Request Form <i class="fas fa-angle-right"></i></a></li>
+              </ul>
+            </li>
+          </ul>
+
+          <button class="mobile-toggle" aria-label="Toggle navigation menu">
+            <i class="fas fa-bars"></i>
+          </button>
+        </div>
+      </header>
+    </div>
+  </div>
+
+  <!-- HERO SLIDER SECTION -->
+  <section id="home" class="hero-section">
+    <div class="hero-slider">
+      <div class="slide active">
+        <img src="{{ url_for('static', filename='images/hero_keyboard.jpg') }}" alt="Keyboard Studio" class="slide-bg">
+        <div class="slide-overlay">
+          <div class="container">
+            <div class="hero-content">
+              <div class="hero-tag"><i class="fas fa-star"></i> University Recognized & Certified</div>
+              <h1 class="hero-title">Where <span>Tradition</span> Meets Modernity</h1>
+              <p class="hero-desc">
+                Rhythms provides university-recognized certificates with credits, giving your learning greater significance and unlocking future global opportunities across Vocal, Instrumental, and Dance disciplines.
+              </p>
+              <div class="hero-btns">
+                <button class="btn btn-gold" onclick="openModal('applyModal')">
+                  <i class="fas fa-pen-nib"></i> Apply For Center
+                </button>
+                <button class="btn btn-outline-white" onclick="openVideoModal('Rhythms Campus Tour', 'dQw4w9WgXcQ')">
+                  <i class="fas fa-play-circle"></i> Take Virtual Tour
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide">
+        <img src="{{ url_for('static', filename='images/hero_dance.jpg') }}" alt="Bharatanatyam Performance" class="slide-bg">
+        <div class="slide-overlay">
+          <div class="container">
+            <div class="hero-content">
+              <div class="hero-tag"><i class="fas fa-award"></i> Maestro Faculty Guidance</div>
+              <h1 class="hero-title">Master the Art of <span>Classical Dance</span></h1>
+              <p class="hero-desc">
+                Structured curriculum approved by cultural legends. Learn Bharatanatyam, Kathak, and Contemporary styles at 7 state-of-the-art centers across Bangalore.
+              </p>
+              <div class="hero-btns">
+                <a href="#we-offer" class="btn btn-gold"><i class="fas fa-compass"></i> Explore Courses</a>
+                <button class="btn btn-outline-white" onclick="openModal('inquiryModal')">
+                  <i class="fas fa-briefcase"></i> Corporate Packages
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide">
+        <img src="{{ url_for('static', filename='images/hero_guitar.jpg') }}" alt="Guitar Studio" class="slide-bg">
+        <div class="slide-overlay">
+          <div class="container">
+            <div class="hero-content">
+              <div class="hero-tag"><i class="fas fa-globe"></i> Global Examination Accreditation</div>
+              <h1 class="hero-title">Trinity & International <span>Exam Board</span> Aligned</h1>
+              <p class="hero-desc">
+                Over 4,500 active students achieving excellence through Trinity College London, S-VYASA University, and KSEEB board examinations.
+              </p>
+              <div class="hero-btns">
+                <button class="btn btn-gold" onclick="openModal('applyModal')">
+                  <i class="fas fa-paper-plane"></i> Book Free Trial Class
+                </button>
+                <a href="#branches" class="btn btn-outline-white"><i class="fas fa-map-marker-alt"></i> Find Nearest Branch</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slider-controls">
+      <button class="slider-btn prev" aria-label="Previous Slide"><i class="fas fa-chevron-left"></i></button>
+      <div class="slider-dots">
+        <span class="dot active"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+      <button class="slider-btn next" aria-label="Next Slide"><i class="fas fa-chevron-right"></i></button>
+    </div>
+  </section>
+
+  <!-- STATS COUNTER -->
+  <section class="stats-section">
+    <div class="container">
+      <div class="stats-card-container">
+        <div class="stat-box">
+          <div class="stat-icon"><i class="fas fa-building-columns"></i></div>
+          <div class="stat-info">
+            <h3 class="counter-val" data-target="7">0</h3>
+            <p>Premier Branches</p>
+          </div>
+        </div>
+
+        <div class="stat-box">
+          <div class="stat-icon"><i class="fas fa-user-graduate"></i></div>
+          <div class="stat-info">
+            <h3 class="counter-val" data-target="4500" data-suffix="+">0</h3>
+            <p>Active Students</p>
+          </div>
+        </div>
+
+        <div class="stat-box">
+          <div class="stat-icon"><i class="fas fa-music"></i></div>
+          <div class="stat-info">
+            <h3 class="counter-val" data-target="28">0</h3>
+            <p>Fine Art Disciplines</p>
+          </div>
+        </div>
+
+        <div class="stat-box">
+          <div class="stat-icon"><i class="fas fa-chalkboard-user"></i></div>
+          <div class="stat-info">
+            <h3 class="counter-val" data-target="125" data-suffix="+">0</h3>
+            <p>Esteemed Faculty</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT US PERFECT SIDE-BY-SIDE SPLIT CONTAINER -->
+  <section id="about" class="welcome-section">
+    <div class="container">
+      <div id="about-whoweare" class="section-header">
+        <span class="section-subtitle">Who We Are?</span>
+        <h2 class="section-title">ABOUT RHYTHMS COLLEGE OF FINE ARTS</h2>
+        <p class="section-desc">Over two decades of pioneer leadership in music, dance, and visual arts education in Bangalore.</p>
+      </div>
+
+      <div class="welcome-grid" style="margin-bottom: 4rem;">
+        <div class="welcome-text">
+          <h3>Nurturing Talent to International Distinction</h3>
+          <p>
+            Rhythms, a leading ISO certified premier Fine Arts college, aims to nurture talent that a learner has been endowed with. Through dedicated service of over two decades, we have successfully brought about a revolution in fine arts education by providing versatile knowledge of vocal, instruments, dance, and visual arts in Indian and Western styles.
+          </p>
+
+          <!-- Feature Grid (2x2 Grid Badge Cards) -->
+          <div class="feature-grid">
+            <div class="feature-badge-card">
+              <div class="feature-badge-icon"><i class="fas fa-certificate"></i></div>
+              <span class="feature-badge-title">ISO 9001 Quality</span>
+            </div>
+
+            <div class="feature-badge-card">
+              <div class="feature-badge-icon"><i class="fas fa-university"></i></div>
+              <span class="feature-badge-title">University Credits</span>
+            </div>
+
+            <div class="feature-badge-card">
+              <div class="feature-badge-icon"><i class="fas fa-globe"></i></div>
+              <span class="feature-badge-title">Global Virtual Hub</span>
+            </div>
+
+            <div class="feature-badge-card">
+              <div class="feature-badge-icon"><i class="fas fa-trophy"></i></div>
+              <span class="feature-badge-title">Stage Recitals</span>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <button class="btn btn-primary" onclick="openModal('applyModal')">
+              <i class="fas fa-file-signature"></i> Apply for Center
+            </button>
+            <button class="btn btn-gold" onclick="openModal('inquiryModal')">
+              <i class="fas fa-handshake"></i> Corporate Packages
+            </button>
+          </div>
+        </div>
+
+        <div class="welcome-media">
+          <div class="video-card">
+            <img src="{{ url_for('static', filename='images/hero_guitar.jpg') }}" alt="Rhythms Tour">
+            <button class="video-play-btn" onclick="openVideoModal('Rhythms College Tour', 'dQw4w9WgXcQ')" aria-label="Play Tour Video"><i class="fas fa-play"></i></button>
+            <div class="video-title"><i class="fas fa-video"></i> Campus Tour Overview</div>
+          </div>
+
+          <div class="video-card">
+            <img src="{{ url_for('static', filename='images/hero_dance.jpg') }}" alt="Icons Talk">
+            <button class="video-play-btn" onclick="openVideoModal('Padmavibhushan Pt. Jasraj Address', 'dQw4w9WgXcQ')" aria-label="Play Icons Talk Video"><i class="fas fa-play"></i></button>
+            <div class="video-title"><i class="fas fa-microphone"></i> Icons Talk - Pt. Jasraj</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Leadership Grid -->
+      <div id="about-chairman" class="leadership-grid" style="margin-bottom: 4rem;">
+        <div class="chairman-card">
+          <div class="chairman-header">
+            <img src="{{ url_for('static', filename='images/faculty.jpg') }}" alt="Founder Chairman" class="chairman-avatar">
+            <div class="chairman-info">
+              <h3>Founder - Chairman</h3>
+              <p>Rhythms Educational Trust</p>
+            </div>
+          </div>
+          <div class="chairman-quote">
+            "Fine arts is the sublime language of the soul. Our mission is to empower every aspirant with authentic knowledge, university recognition, and world-class stage confidence."
+          </div>
+        </div>
+
+        <div id="about-directorsnote" class="chairman-card" style="border-color: var(--accent-gold);">
+          <div class="chairman-header">
+            <img src="{{ url_for('static', filename='images/hero_keyboard.jpg') }}" alt="Director" class="chairman-avatar">
+            <div class="chairman-info">
+              <h3>Director's Note</h3>
+              <p>Academic Excellence Directorate</p>
+            </div>
+          </div>
+          <div class="chairman-quote">
+            "We combine rigorous traditional pedagogy with state-of-the-art recording technology so our students excel in global examinations and live stage concerts."
+          </div>
+        </div>
+      </div>
+
+      <!-- Advisory Panel & Faculty -->
+      <div id="about-advisory">
+        <h3 style="font-size: 1.8rem; text-align: center; margin-bottom: 1.5rem;">Advisory Panel & Faculty Structure</h3>
+        <div class="card-grid" id="about-faculty">
+          <div class="content-card">
+            <h4><i class="fas fa-book-open" style="color: var(--primary-red); margin-right: 0.5rem;"></i> Curriculum Directorate</h4>
+            <p>Maestros standardizing syllabus aligned with university credit points and Trinity boards.</p>
+          </div>
+          <div class="content-card">
+            <h4><i class="fas fa-users" style="color: var(--accent-gold-dark); margin-right: 0.5rem;"></i> 125+ Elite Faculty</h4>
+            <p>Veteran musicians, concert artists, and certified fine arts academicians across all 7 centers.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WE OFFER -->
+  <section id="we-offer" class="courses-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-subtitle">Curriculum & Offerings</span>
+        <h2 class="section-title">WE OFFER - DISCIPLINES</h2>
+        <p class="section-desc">Diplomas, Diversified Courses, Online Virtual Classes, and Certification Exams.</p>
+      </div>
+
+      <div class="card-grid">
+        <div class="content-card">
+          <span class="course-mode-tag">Diploma Program</span>
+          <div class="course-icon-badge"><i class="fas fa-keyboard"></i></div>
+          <h3>Keyboard & Piano Diploma</h3>
+          <p>Practical & theoretical training in Western classical, light music, and contemporary piano styles.</p>
+          <button class="btn btn-primary" onclick="openModal('applyModal', 'Keyboard & Piano Diploma')">Enroll</button>
+        </div>
+
+        <div class="content-card">
+          <span class="course-mode-tag">Diploma Program</span>
+          <div class="course-icon-badge"><i class="fas fa-microphone-alt"></i></div>
+          <h3>Carnatic Vocal Diploma</h3>
+          <p>Classical South Indian vocal training covering Raga system, Varnams, and Kritis.</p>
+          <button class="btn btn-primary" onclick="openModal('applyModal', 'Carnatic Vocal Diploma')">Enroll</button>
+        </div>
+
+        <div class="content-card">
+          <span class="course-mode-tag">Diversified</span>
+          <div class="course-icon-badge"><i class="fas fa-guitar"></i></div>
+          <h3>Guitar & Rock Ensembles</h3>
+          <p>Master chords, rhythm tracks, soloing across Rock, Pop, and Blues.</p>
+          <button class="btn btn-primary" onclick="openModal('applyModal', 'Guitar Program')">Enroll</button>
+        </div>
+
+        <div class="content-card">
+          <span class="course-mode-tag">Online Global</span>
+          <div class="course-icon-badge"><i class="fas fa-globe"></i></div>
+          <h3>Virtual Music & Dance Academy</h3>
+          <p>Live 1-on-1 online classes for international students worldwide.</p>
+          <button class="btn btn-primary" onclick="openModal('applyModal', 'Online Program')">Enroll Online</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FACILITIES -->
+  <section id="facilities" class="facilities-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-subtitle" style="color: var(--accent-gold);">Infrastructure & Amenities</span>
+        <h2 class="section-title">OUR FACILITIES</h2>
+        <p class="section-desc" style="color: #94A3B8;">Acoustic studios, rehearsal jam rooms, and concert auditoriums.</p>
+      </div>
+
+      <div class="facilities-grid">
+        <div class="facility-card">
+          <div class="facility-img-wrapper">
+            <img src="{{ url_for('static', filename='images/facility_studio.jpg') }}" alt="Studio">
+          </div>
+          <div class="facility-content">
+            <h3>Audio Recording Studio</h3>
+            <p>Multi-track digital audio workstation for recording classical vocals and instrumental arrangements.</p>
+            <button class="btn btn-outline-white" onclick="openModal('inquiryModal')">Book Studio</button>
+          </div>
+        </div>
+
+        <div class="facility-card">
+          <div class="facility-img-wrapper">
+            <img src="{{ url_for('static', filename='images/facility_jam.jpg') }}" alt="Jam Room">
+          </div>
+          <div class="facility-content">
+            <h3>Spacious Jam Room</h3>
+            <p>Equipped with acoustic drum kit, amplifiers, and keyboard rigs for student band practice.</p>
+            <button class="btn btn-outline-white" onclick="openModal('inquiryModal')">Book Jam Room</button>
+          </div>
+        </div>
+
+        <div class="facility-card">
+          <div class="facility-img-wrapper">
+            <img src="{{ url_for('static', filename='images/facility_auditorium.jpg') }}" alt="Auditorium">
+          </div>
+          <div class="facility-content">
+            <h3>120-Seat Auditorium</h3>
+            <p>Air-conditioned performance hall with stage lighting for annual fests and recitals.</p>
+            <button class="btn btn-outline-white" onclick="openModal('inquiryModal')">Venue Inquiry</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AFFILIATED EXAM BOARDS -->
+  <section id="exam-boards" class="exam-boards-section">
+    <div class="container">
+      <div style="text-align: center; margin-bottom: 2rem;">
+        <span style="color: var(--primary-red); font-weight: 700; text-transform: uppercase; font-size: 0.85rem;">Accreditation Boards</span>
+        <h3 style="font-size: 1.8rem;">ASSOCIATED EXAM BOARDS</h3>
+      </div>
+      <div class="boards-flex">
+        <div class="board-badge"><i class="fas fa-certificate"></i> S-VYASA University</div>
+        <div class="board-badge"><i class="fas fa-compact-disc"></i> Trinity Rock & Pop</div>
+        <div class="board-badge"><i class="fas fa-building-columns"></i> Trinity Guildhall</div>
+        <div class="board-badge"><i class="fas fa-stamp"></i> KSEEB Board</div>
+        <div class="board-badge"><i class="fas fa-drum"></i> Bangiya Sangeet Parishad</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7-BRANCH LOCATOR SECTION -->
+  <section id="branches" class="branches-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-subtitle">Seven Prominent Centers in Bangalore</span>
+        <h2 class="section-title">OUR BRANCHES</h2>
+        <p class="section-desc">Located in Sanjaynagar, Kumarapark, Rajajinagar, Jayanagar, Indiranagar, Vijayanagar, Koramangala.</p>
+      </div>
+
+      <div class="branch-search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" id="branchSearchInput" placeholder="Search branch by locality (e.g. Jayanagar, Indiranagar)...">
+      </div>
+
+      <div class="branches-grid">
+        <div class="branch-card">
+          <div>
+            <span class="branch-badge">HEAD OFFICE</span>
+            <h3>Sanjaynagar Branch</h3>
+            <div class="branch-detail"><i class="fas fa-map-marker-alt"></i><span class="branch-addr">#91, AECS Layout, Nagashetty Halli, Sanjaynagar, Bangalore - 560094</span></div>
+            <div class="branch-detail"><i class="fas fa-phone"></i><span>+91 9902789600 | 9482009314</span></div>
+          </div>
+          <button class="btn btn-outline" style="width: 100%; margin-top: 1rem;" onclick="openModal('applyModal', '', 'Sanjaynagar')">Select Center</button>
+        </div>
+
+        <div class="branch-card">
+          <div>
+            <span class="branch-badge">ACADEMY CENTER</span>
+            <h3>Kumarapark Branch</h3>
+            <div class="branch-detail"><i class="fas fa-map-marker-alt"></i><span class="branch-addr">#42, 10th Cross, West Park Road, Kumarapark West, Bangalore - 560020</span></div>
+            <div class="branch-detail"><i class="fas fa-phone"></i><span>+91 9880123451</span></div>
+          </div>
+          <button class="btn btn-outline" style="width: 100%; margin-top: 1rem;" onclick="openModal('applyModal', '', 'Kumarapark')">Select Center</button>
+        </div>
+
+        <div class="branch-card">
+          <div>
+            <span class="branch-badge">ACADEMY CENTER</span>
+            <h3>Rajajinagar Branch</h3>
+            <div class="branch-detail"><i class="fas fa-map-marker-alt"></i><span class="branch-addr">#18, 1st Block, 12th Main Road, Rajajinagar, Bangalore - 560010</span></div>
+            <div class="branch-detail"><i class="fas fa-phone"></i><span>+91 9880123452</span></div>
+          </div>
+          <button class="btn btn-outline" style="width: 100%; margin-top: 1rem;" onclick="openModal('applyModal', '', 'Rajajinagar')">Select Center</button>
+        </div>
+
+        <div class="branch-card">
+          <div>
+            <span class="branch-badge">ACADEMY CENTER</span>
+            <h3>Jayanagar Branch</h3>
+            <div class="branch-detail"><i class="fas fa-map-marker-alt"></i><span class="branch-addr">#754, 4th Block, 11th Main, Jayanagar, Bangalore - 560041</span></div>
+            <div class="branch-detail"><i class="fas fa-phone"></i><span>+91 9880123453</span></div>
+          </div>
+          <button class="btn btn-outline" style="width: 100%; margin-top: 1rem;" onclick="openModal('applyModal', '', 'Jayanagar')">Select Center</button>
+        </div>
+
+        <div class="branch-card">
+          <div>
+            <span class="branch-badge">ACADEMY CENTER</span>
+            <h3>Indiranagar Branch</h3>
+            <div class="branch-detail"><i class="fas fa-map-marker-alt"></i><span class="branch-addr">#102, 100 Feet Road, HAL 2nd Stage, Indiranagar, Bangalore - 560038</span></div>
+            <div class="branch-detail"><i class="fas fa-phone"></i><span>+91 9880123454</span></div>
+          </div>
+          <button class="btn btn-outline" style="width: 100%; margin-top: 1rem;" onclick="openModal('applyModal', '', 'Indiranagar')">Select Center</button>
+        </div>
+
+        <div class="branch-card">
+          <div>
+            <span class="branch-badge">ACADEMY CENTER</span>
+            <h3>Vijayanagar Branch</h3>
+            <div class="branch-detail"><i class="fas fa-map-marker-alt"></i><span class="branch-addr">#33, RPC Layout, Main Road, Vijayanagar, Bangalore - 560040</span></div>
+            <div class="branch-detail"><i class="fas fa-phone"></i><span>+91 9880123455</span></div>
+          </div>
+          <button class="btn btn-outline" style="width: 100%; margin-top: 1rem;" onclick="openModal('applyModal', '', 'Vijayanagar')">Select Center</button>
+        </div>
+
+        <div class="branch-card">
+          <div>
+            <span class="branch-badge">ACADEMY CENTER</span>
+            <h3>Koramangala Branch</h3>
+            <div class="branch-detail"><i class="fas fa-map-marker-alt"></i><span class="branch-addr">#88, 80 Feet Road, 4th Block, Koramangala, Bangalore - 560034</span></div>
+            <div class="branch-detail"><i class="fas fa-phone"></i><span>+91 9880123456</span></div>
+          </div>
+          <button class="btn btn-outline" style="width: 100%; margin-top: 1rem;" onclick="openModal('applyModal', '', 'Koramangala')">Select Center</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="main-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="brand-logo" style="margin-bottom: 1rem;">
+            <img src="{{ url_for('static', filename='images/logo.jpg') }}" alt="Logo" style="height: 48px;">
+            <div class="brand-title">
+              <span class="title" style="color: white;">Rhythms</span>
+              <span class="subtitle" style="color: var(--accent-gold);">College of Fine Arts</span>
+            </div>
+          </div>
+          <p>ISO certified premier Fine Arts college nurturing musical and performing arts talent across Bangalore.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Help Hubs</h4>
+          <ul class="footer-links">
+            <li><a href="javascript:void(0)" onclick="openModal('inquiryModal')">New Applicants</a></li>
+            <li><a href="javascript:void(0)" onclick="openModal('inquiryModal')">Existing Students</a></li>
+            <li><a href="javascript:void(0)" onclick="openModal('certValidationModal')">Certificate Verification</a></li>
+            <li><a href="javascript:void(0)" onclick="openModal('paymentModal')">Payment Gateway</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>YouTube Matrix</h4>
+          <ul class="footer-links">
+            <li><a href="https://youtube.com" target="_blank">Rhythmsblr Official</a></li>
+            <li><a href="https://youtube.com" target="_blank">Rhythms Elite Channel</a></li>
+            <li><a href="https://youtube.com" target="_blank">Rhythms Musicworld</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Fan Club</h4>
+          <form id="newsletterForm" class="newsletter-box">
+            <input type="email" placeholder="Your email address..." required>
+            <button type="submit" class="btn btn-gold" style="width: 100%;"><i class="fas fa-heart"></i> Join Fan Club</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>© 2026 Rhythms College of Fine Arts. All copyrights reserved to Rhythms.</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- FLOATING WIDGET -->
+  <div class="floating-widget">
+    <a href="https://wa.me/919902789600" target="_blank" class="float-btn float-whatsapp"><i class="fab fa-whatsapp"></i></a>
+    <a href="tel:+919902789600" class="float-btn float-call"><i class="fas fa-phone-alt"></i></a>
+    <button class="float-btn float-top"><i class="fas fa-arrow-up"></i></button>
+  </div>
+
+  <!-- MODALS -->
+
+  <!-- 1. Admission Modal -->
+  <div id="applyModal" class="modal-backdrop">
+    <div class="modal-box">
+      <button class="modal-close"><i class="fas fa-times"></i></button>
+      <div style="text-align: center; margin-bottom: 1.5rem;">
+        <span style="color: var(--primary-red); font-weight: 700; font-size: 0.85rem; text-transform: uppercase;">Direct Admission Portal</span>
+        <h3 style="font-size: 1.8rem; color: var(--text-dark);">Student Enrollment Form</h3>
+      </div>
+      <form id="admissionForm">
+        <div class="form-group"><label>Full Name</label><input type="text" name="name" required placeholder="e.g. Ananya Ramachandran"></div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-group"><label>Phone Number</label><input type="tel" name="phone" required placeholder="+91 9876543210"></div>
+          <div class="form-group"><label>Email Address</label><input type="email" name="email" required placeholder="student@example.com"></div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-group"><label>Date of Birth</label><input type="date" name="dob" value="2005-06-15" required></div>
+          <div class="form-group"><label>Parent / Guardian Name</label><input type="text" name="guardian" placeholder="e.g. Ramesh Kumar" required></div>
+        </div>
+        <div class="form-group">
+          <label>Preferred Discipline</label>
+          <select name="course" id="applyCourseSelect">
+            <option value="Keyboard & Piano">Keyboard & Piano</option>
+            <option value="Carnatic Vocal">Carnatic Vocal</option>
+            <option value="Guitar">Acoustic & Electric Guitar</option>
+            <option value="Bharatanatyam Dance">Bharatanatyam Dance</option>
+            <option value="Hindustani Vocal">Hindustani Vocal</option>
+            <option value="Drums & Percussion">Drums & Percussion</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Preferred Center</label>
+          <select name="branch" id="applyBranchSelect">
+            <option value="Sanjaynagar">Sanjaynagar (Head Office)</option>
+            <option value="Kumarapark">Kumarapark Branch</option>
+            <option value="Rajajinagar">Rajajinagar Branch</option>
+            <option value="Jayanagar">Jayanagar Branch</option>
+            <option value="Indiranagar">Indiranagar Branch</option>
+            <option value="Vijayanagar">Vijayanagar Branch</option>
+            <option value="Koramangala">Koramangala Branch</option>
+            <option value="Online Virtual">Online Virtual Classes</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Identity Proof (Aadhaar / Passport Details)</label><input type="text" name="id_proof" placeholder="e.g. Aadhaar #8821-4412-9901" required></div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-group"><label>Passport Photo</label><input type="text" name="photo_avatar" value="/static/images/logo.jpg" required></div>
+          <div class="form-group"><label>Prior Marksheet / Cert</label><input type="text" name="cert_doc" placeholder="e.g. Trinity Grade 2 Cert" required></div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;"><i class="fas fa-paper-plane"></i> Submit Admission Application</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. Info Request Modal -->
+  <div id="inquiryModal" class="modal-backdrop">
+    <div class="modal-box">
+      <button class="modal-close"><i class="fas fa-times"></i></button>
+      <div style="text-align: center; margin-bottom: 1.5rem;">
+        <span style="color: var(--accent-gold-dark); font-weight: 700; font-size: 0.85rem; text-transform: uppercase;">Help Hub</span>
+        <h3 style="font-size: 1.8rem; color: var(--text-dark);">Information Request</h3>
+      </div>
+      <form id="inquiryForm">
+        <div class="form-group"><label>Your Name</label><input type="text" name="name" required></div>
+        <div class="form-group"><label>Email Address</label><input type="email" name="email" required></div>
+        <div class="form-group"><label>Message</label><textarea name="message" rows="4"></textarea></div>
+        <button type="submit" class="btn btn-gold" style="width: 100%;">Send Request</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Certificate Validation Modal -->
+  <div id="certValidationModal" class="modal-backdrop">
+    <div class="modal-box">
+      <button class="modal-close"><i class="fas fa-times"></i></button>
+      <div style="text-align: center; margin-bottom: 1.5rem;">
+        <span style="color: var(--primary-red); font-weight: 700; font-size: 0.85rem; text-transform: uppercase;">Official Registry</span>
+        <h3 style="font-size: 1.8rem; color: var(--text-dark);">Certificate Verification Portal</h3>
+      </div>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem; text-align: center;">
+        Verify authentic Rhythms diplomas and university-recognized credit certificates. (Try sample code: <strong>RHY-2025-884</strong> or <strong>RHY-2025-912</strong>)
+      </p>
+      <form id="certVerificationForm">
+        <div class="form-group">
+          <label>Certificate Registration Code</label>
+          <input type="text" id="certInputCode" placeholder="e.g. RHY-2025-884" required style="text-transform: uppercase;">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">
+          <i class="fas fa-shield-halved"></i> Verify Certificate
+        </button>
+      </form>
+      <div id="certResultBox" style="margin-top: 1.5rem; display: none;"></div>
+    </div>
+  </div>
+
+  <!-- 4. Career Opportunities Modal -->
+  <div id="careersModal" class="modal-backdrop">
+    <div class="modal-box">
+      <button class="modal-close"><i class="fas fa-times"></i></button>
+      <div style="text-align: center; margin-bottom: 1.5rem;">
+        <span style="color: var(--accent-gold-dark); font-weight: 700; font-size: 0.85rem; text-transform: uppercase;">Faculty & Staff Recruitment</span>
+        <h3 style="font-size: 1.8rem; color: var(--text-dark);">Career Opportunities</h3>
+      </div>
+      <form id="careersForm">
+        <div class="form-group"><label>Full Name</label><input type="text" required></div>
+        <div class="form-group"><label>Email Address</label><input type="email" required></div>
+        <div class="form-group">
+          <label>Applying For Position</label>
+          <select>
+            <option>Music Instructor (Keyboard / Guitar / Vocal)</option>
+            <option>Dance Guru (Bharatanatyam / Kathak)</option>
+            <option>Recording Studio Engineer</option>
+            <option>Branch Academic Coordinator</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-gold" style="width: 100%;">Submit Resume & Profile</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. Dynamic Info Content Modal -->
+  <div id="infoContentModal" class="modal-backdrop">
+    <div class="modal-box">
+      <button class="modal-close"><i class="fas fa-times"></i></button>
+      <div style="text-align: center; margin-bottom: 1.5rem;">
+        <span id="modalContentBadge" style="color: var(--primary-red); font-weight: 700; font-size: 0.85rem; text-transform: uppercase;">Details</span>
+        <h3 id="modalContentTitle" style="font-size: 1.8rem; color: var(--text-dark);">Information</h3>
+      </div>
+      <div id="modalContentText" style="color: #475569; font-size: 1rem; line-height: 1.7; margin-bottom: 1.5rem;"></div>
+      <button class="btn btn-primary" style="width: 100%;" onclick="document.getElementById('infoContentModal').classList.remove('active')">Close</button>
+    </div>
+  </div>
+
+  <!-- 6. Video Modal -->
+  <div id="videoModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width: 800px; background: var(--bg-dark); color: white;">
+      <button class="modal-close" style="color: white;"><i class="fas fa-times"></i></button>
+      <h3 id="videoModalTitle" style="margin-bottom: 1rem;">Video Showcase</h3>
+      <div style="aspect-ratio: 16/9; width: 100%;">
+        <iframe id="videoIframe" width="100%" height="100%" src="" frameborder="0" allowfullscreen></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. Payment Gateway Modal -->
+  <div id="paymentModal" class="modal-backdrop">
+    <div class="modal-box">
+      <button class="modal-close"><i class="fas fa-times"></i></button>
+      <div style="text-align: center; margin-bottom: 1.5rem;">
+        <span style="color: var(--primary-red); font-weight: 700; font-size: 0.85rem; text-transform: uppercase;">Secure Portal</span>
+        <h3 style="font-size: 1.8rem; color: var(--text-dark);">Online Fee Payment Gateway</h3>
+      </div>
+      <div class="form-group">
+        <label>Student Reg No. / Mobile Number</label>
+        <input type="text" placeholder="e.g. RHY-98745 or 9902789600">
+      </div>
+      <button class="btn btn-primary" style="width: 100%;" onclick="showToast('Connecting to Secure HDFC Gateway...', 'info')">
+        <i class="fas fa-lock"></i> Proceed to Pay Online
+      </button>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

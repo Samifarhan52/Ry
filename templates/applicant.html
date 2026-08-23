@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Applicant Track Portal | Rhythms College of Fine Arts</title>
+  <link rel="icon" type="image/jpg" href="{{ url_for('static', filename='images/logo.jpg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  <style>
+    .applicant-body { background: #0F172A; color: #F8FAFC; min-height: 100vh; font-family: 'Plus Jakarta Sans', sans-serif; }
+    .applicant-dashboard-layout { display: flex; min-height: 100vh; }
+    .applicant-sidebar { width: 260px; background: #1E293B; border-right: 1px solid #334155; padding: 1.5rem; display: flex; flex-direction: column; justify-content: space-between; }
+    .applicant-nav { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1.5rem; }
+    .applicant-nav-item a { display: flex; align-items: center; gap: 0.8rem; padding: 0.8rem 1rem; border-radius: 8px; font-weight: 600; font-size: 0.9rem; color: #94A3B8; transition: all 0.2s; }
+    .applicant-nav-item.active a, .applicant-nav-item a:hover { background: #D32F2F; color: white; }
+    
+    .applicant-main { flex: 1; padding: 2rem; overflow-y: auto; background: #0F172A; }
+    .applicant-topbar { display: flex; align-items: center; justify-content: space-between; background: #1E293B; border: 1px solid #334155; border-radius: 12px; padding: 1rem 1.5rem; margin-bottom: 2rem; }
+    
+    .timeline-wrapper { position: relative; padding-left: 2rem; border-left: 2px solid #334155; margin: 1.5rem 0; }
+    .timeline-item { position: relative; margin-bottom: 1.8rem; }
+    .timeline-dot { position: absolute; left: -2.6rem; top: 0; width: 20px; height: 20px; border-radius: 50%; background: #334155; border: 3px solid #0F172A; }
+    .timeline-dot.done { background: #10B981; }
+    .timeline-dot.active { background: #FFB300; box-shadow: 0 0 10px rgba(255,179,0,0.5); }
+    
+    .facility-pill { background: rgba(255,255,255,0.05); border: 1px solid #334155; padding: 0.5rem 1rem; border-radius: 8px; font-size: 0.85rem; color: #E2E8F0; }
+  </style>
+</head>
+<body class="applicant-body">
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <div class="applicant-dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="applicant-sidebar">
+      <div>
+        <div style="display: flex; align-items: center; gap: 0.8rem;">
+          <img src="{{ url_for('static', filename='images/logo.jpg') }}" alt="Logo" style="height: 40px; border-radius: 50%;">
+          <div>
+            <h4 style="color: white; font-size: 1rem;">Rhythms College</h4>
+            <span style="color: #FFB300; font-size: 0.72rem; font-weight: 700;">APPLICANT TRACK</span>
+          </div>
+        </div>
+
+        <ul class="applicant-nav">
+          <li class="applicant-nav-item active"><a href="javascript:void(0)" onclick="switchTab('tracker', this)"><i class="fas fa-tasks"></i> Admission Tracker</a></li>
+          <li class="applicant-nav-item"><a href="javascript:void(0)" onclick="switchTab('details', this)"><i class="fas fa-file-alt"></i> Application Summary</a></li>
+          <li class="applicant-nav-item"><a href="javascript:void(0)" onclick="switchTab('campus', this)"><i class="fas fa-building-columns"></i> Branch & Facilities</a></li>
+          <li class="applicant-nav-item"><a href="javascript:void(0)" onclick="switchTab('checklist', this)"><i class="fas fa-clipboard-check"></i> Document Checklist</a></li>
+          <li class="applicant-nav-item"><a href="javascript:void(0)" onclick="openModal('changePassModal')"><i class="fas fa-key"></i> Security Settings</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <a href="/" target="_blank" class="btn btn-outline-white" style="width: 100%; margin-bottom: 0.8rem;">
+          <i class="fas fa-external-link-alt"></i> Main Website
+        </a>
+        <button class="btn btn-outline" style="width: 100%; border-color: #EF4444; color: #EF4444;" onclick="applicantLogout()">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="applicant-main">
+      <div class="applicant-topbar">
+        <div>
+          <h3 id="tabTitleText" style="color: white; font-size: 1.4rem;">Admission Tracker</h3>
+          <span id="appWelcomeSub" style="color: #94A3B8; font-size: 0.85rem;">Tracking Application Status</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 1rem;">
+          <div style="display: flex; align-items: center; gap: 0.7rem; background: rgba(255,255,255,0.05); padding: 0.3rem 0.8rem; border-radius: 99px; border: 1px solid #334155;">
+            <img id="appTopAvatar" src="{{ url_for('static', filename='images/logo.jpg') }}" alt="Avatar" style="width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid #FFB300;">
+            <span id="appTopName" style="color: white; font-weight: 700; font-size: 0.85rem;">Applicant</span>
+          </div>
+          <span style="background: rgba(255,179,0,0.15); color: #FFB300; padding: 0.38rem 0.9rem; border-radius: 99px; font-weight: 700; font-size: 0.82rem;">
+            <i class="fas fa-id-badge"></i> Ref ID: <span id="appHeaderID">APP-1001</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- CONFIRMATION NOTICE BANNER -->
+      <div id="appConfirmationBanner" style="display: none; background: linear-gradient(135deg, #1E293B, #0F172A); border: 2px solid #FFB300; border-radius: 12px; padding: 1.8rem; margin-bottom: 2rem; box-shadow: 0 0 20px rgba(255,179,0,0.2);">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap;">
+          <div>
+            <span style="background: #10B981; color: white; padding: 0.25rem 0.8rem; border-radius: 99px; font-weight: 700; font-size: 0.78rem; text-transform: uppercase; margin-bottom: 0.5rem; display: inline-block;">
+              <i class="fas fa-check-circle"></i> Admission Seat Confirmed!
+            </span>
+            <h3 style="color: white; font-size: 1.5rem; margin-top: 0.3rem;">Congratulations! You are officially enrolled.</h3>
+            <p style="color: #CBD5E1; font-size: 0.92rem; margin-top: 0.4rem;">
+              Your permanent Student Account has been provisioned.<br>
+              <strong>Student Login ID:</strong> <code id="confStdID" style="color: #FFB300; font-size: 1.1rem; background: rgba(255,179,0,0.1); padding: 0.2rem 0.6rem; border-radius: 4px;">STD-2026-01</code> | 
+              <strong>Initial Password:</strong> <code id="confStdPass" style="color: #FFB300; font-size: 1.1rem; background: rgba(255,179,0,0.1); padding: 0.2rem 0.6rem; border-radius: 4px;">student123</code>
+            </p>
+          </div>
+          <div>
+            <a href="/login" class="btn btn-gold" style="padding: 0.8rem 1.6rem; font-size: 1rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem;">
+              <i class="fas fa-sign-in-alt"></i> Access Student Portal Now
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 1: ADMISSION TRACKER TIMELINE -->
+      <div id="tab-tracker">
+        <div style="background: #1E293B; border: 1px solid #334155; border-radius: 12px; padding: 1.8rem; margin-bottom: 2rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <div>
+              <h4 style="color: white;">Real-Time Admission Timeline</h4>
+              <p style="color: #94A3B8; font-size: 0.85rem;">Tracking course seat reservation and verification status.</p>
+            </div>
+            <span id="appStatusBadge" style="background: rgba(255,179,0,0.15); color: #FFB300; font-weight: 700; padding: 0.3rem 0.8rem; border-radius: 6px;">
+              Pending
+            </span>
+          </div>
+
+          <div class="timeline-wrapper" id="timelineContainer"></div>
+        </div>
+
+        <!-- ADMISSIONS OFFICE NOTICEBOARD -->
+        <div style="background: #1E293B; border: 1px solid #334155; border-radius: 12px; padding: 1.8rem;">
+          <h4 style="color: white; margin-bottom: 0.5rem;"><i class="fas fa-bullhorn" style="color: #FFB300;"></i> Admissions Office Noticeboard & Messages</h4>
+          <p style="color: #94A3B8; font-size: 0.85rem; margin-bottom: 1.2rem;">Direct communications, notes, and action requests from the Admin desk.</p>
+          <div id="appNoticeboardBox" style="display: flex; flex-direction: column; gap: 0.8rem;"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: APPLICATION SUMMARY -->
+      <div id="tab-details" style="display: none;">
+        <div style="background: #1E293B; border: 1px solid #334155; border-radius: 12px; padding: 1.8rem; max-width: 650px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <h4 style="color: white; margin: 0;"><i class="fas fa-file-invoice" style="color: #FFB300;"></i> Submitted Application Details</h4>
+            <button class="btn btn-gold" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;" onclick="openModal('updateDocsModal')"><i class="fas fa-edit"></i> Edit Info & Docs</button>
+          </div>
+          <div id="appSummaryBox" style="color: #E2E8F0; font-size: 0.95rem; line-height: 1.8;"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: BRANCH & FACILITIES -->
+      <div id="tab-campus" style="display: none;">
+        <div style="background: #1E293B; border: 1px solid #334155; border-radius: 12px; padding: 1.8rem;">
+          <h4 id="branchNameTitle" style="color: white; margin-bottom: 0.5rem;">Center Location & Facilities</h4>
+          <p id="branchAddrText" style="color: #94A3B8; font-size: 0.9rem; margin-bottom: 1.5rem;"></p>
+          <div id="branchFacilitiesGrid" style="display: flex; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 1.5rem;"></div>
+          <button class="btn btn-gold" onclick="showToast('Contacting branch manager...', 'info')">
+            <i class="fas fa-phone-alt"></i> Contact Branch Desk
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 4: DOCUMENT CHECKLIST -->
+      <div id="tab-checklist" style="display: none;">
+        <div style="background: #1E293B; border: 1px solid #334155; border-radius: 12px; padding: 1.8rem; max-width: 650px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.2rem;">
+            <h4 style="color: white; margin: 0;"><i class="fas fa-tasks" style="color: #10B981;"></i> Submitted Document Desk</h4>
+            <button class="btn btn-gold" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;" onclick="openModal('updateDocsModal')"><i class="fas fa-upload"></i> Re-upload / Update</button>
+          </div>
+          <div id="appDocsListBox" style="color: #E2E8F0; font-size: 0.9rem; line-height: 1.8;"></div>
+        </div>
+      <!-- FOOTER -->
+      <footer style="margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid #334155; text-align: center; color: #94A3B8; font-size: 0.85rem;">
+        <p>© 2026 Rhythms College of Fine Arts. All copyrights reserved to Rhythms.</p>
+      </footer>
+    </main>
+  </div>
+
+  <!-- EDIT DOCS & PROFILE MODAL -->
+  <div id="updateDocsModal" class="modal-backdrop">
+    <div class="modal-box" style="background: #1E293B; color: white;">
+      <button class="modal-close" style="color: white;"><i class="fas fa-times"></i></button>
+      <h3 style="font-size: 1.5rem; color: white; margin-bottom: 1.2rem;">Update Application Documents & Info</h3>
+      <form id="updateProfileDocsForm">
+        <div class="form-group"><label style="color: #E2E8F0;">Parent / Guardian Name</label><input type="text" id="upGuardian" style="background: #0F172A; color: white;"></div>
+        <div class="form-group"><label style="color: #E2E8F0;">Phone Number</label><input type="tel" id="upPhone" style="background: #0F172A; color: white;"></div>
+        <div class="form-group"><label style="color: #E2E8F0;">Email Address</label><input type="email" id="upEmail" style="background: #0F172A; color: white;"></div>
+        <div class="form-group"><label style="color: #E2E8F0;">Identity Proof Reference</label><input type="text" id="upIdProof" style="background: #0F172A; color: white;"></div>
+        <div class="form-group"><label style="color: #E2E8F0;">Passport Photo URL / Avatar</label><input type="text" id="upPhotoAvatar" style="background: #0F172A; color: white;"></div>
+        <div class="form-group"><label style="color: #E2E8F0;">Music / Academic Certificate</label><input type="text" id="upCertDoc" style="background: #0F172A; color: white;"></div>
+        <button type="submit" class="btn btn-gold" style="width: 100%;"><i class="fas fa-save"></i> Save Updates</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- SECURITY & CREDENTIALS CUSTOMIZATION MODAL -->
+  <div id="changePassModal" class="modal-backdrop">
+    <div class="modal-box" style="background: #1E293B; color: white;">
+      <button class="modal-close" style="color: white;"><i class="fas fa-times"></i></button>
+      <h3 style="font-size: 1.6rem; color: white; margin-bottom: 1.5rem;">Security & Credentials Settings</h3>
+      <form id="changePassForm">
+        <div class="form-group">
+          <label style="color: #E2E8F0;">User ID / Username</label>
+          <input type="text" id="newUserIDVal" placeholder="Current User ID" style="background: #0F172A; border-color: #334155; color: white;">
+        </div>
+        <div class="form-group">
+          <label style="color: #E2E8F0;">New Password</label>
+          <input type="password" id="newPassVal" placeholder="New Password" style="background: #0F172A; border-color: #334155; color: white;">
+        </div>
+        <div class="form-group">
+          <label style="color: #E2E8F0;">Profile Avatar Image URL</label>
+          <input type="text" id="newAvatarVal" placeholder="/static/images/logo.jpg" style="background: #0F172A; border-color: #334155; color: white;">
+        </div>
+        <button type="submit" class="btn btn-gold" style="width: 100%; margin-top: 1rem;"><i class="fas fa-save"></i> Save Credentials & Avatar</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    let appData = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadApplicantData();
+      initModals();
+      initForms();
+    });
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.innerText = message;
+      container.appendChild(toast);
+      setTimeout(() => toast.classList.add('show'), 30);
+      setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 300); }, 2000);
+    }
+
+    async function loadApplicantData() {
+      try {
+        const res = await fetch('/api/applicant/data');
+        if (!res.ok) { window.location.href = '/login'; return; }
+        const data = await res.json();
+        appData = data;
+
+        const a = data.applicant;
+        document.getElementById('appWelcomeSub').innerText = `Welcome ${a.name} • Course: ${a.course}`;
+        document.getElementById('appHeaderID').innerText = a.id;
+        document.getElementById('appTopName').innerText = a.name;
+        if (a.avatar) document.getElementById('appTopAvatar').src = a.avatar;
+        
+        const badge = document.getElementById('appStatusBadge');
+        badge.innerText = a.status;
+        if (a.status === 'Confirmed') {
+          badge.style.background = 'rgba(16,185,129,0.15)'; badge.style.color = '#10B981';
+        }
+
+        // CONFIRMATION BANNER
+        const confBanner = document.getElementById('appConfirmationBanner');
+        if (a.status === 'Confirmed' || a.student_credentials) {
+          confBanner.style.display = 'block';
+          const creds = a.student_credentials || { student_id: 'STD-2026-01', student_password: 'student123' };
+          document.getElementById('confStdID').innerText = creds.student_id;
+          document.getElementById('confStdPass').innerText = creds.student_password;
+        } else {
+          confBanner.style.display = 'none';
+        }
+
+        // Timeline
+        let timeHtml = '';
+        data.timeline.forEach((t, i) => {
+          const dotClass = t.done ? 'done' : (i === 2 ? 'active' : '');
+          timeHtml += `
+            <div class="timeline-item">
+              <div class="timeline-dot ${dotClass}"></div>
+              <h4 style="color:white; margin:0 0 0.2rem;">${t.step}</h4>
+              <span style="color:#94A3B8; font-size:0.8rem;">Status Date: ${t.date}</span>
+            </div>
+          `;
+        });
+        document.getElementById('timelineContainer').innerHTML = timeHtml;
+
+        // Noticeboard Notes from Admin
+        let notesHtml = '';
+        const notes = a.admin_notes || [];
+        if (notes.length === 0) {
+          notesHtml = '<div style="color:#94A3B8; font-size:0.9rem;">No notices from the admissions office yet.</div>';
+        } else {
+          notes.forEach(n => {
+            notesHtml += `
+              <div style="background:#0F172A; border:1px solid #334155; border-radius:8px; padding:1rem;">
+                <div style="display:flex; justify-content:space-between; margin-bottom:0.4rem;">
+                  <strong style="color:#FFB300; font-size:0.9rem;"><i class="fas fa-user-shield"></i> ${n.sender}</strong>
+                  <span style="color:#94A3B8; font-size:0.78rem;">${n.timestamp}</span>
+                </div>
+                <div style="color:#E2E8F0; font-size:0.9rem;">${n.text}</div>
+              </div>
+            `;
+          });
+        }
+        document.getElementById('appNoticeboardBox').innerHTML = notesHtml;
+
+        // Details
+        document.getElementById('appSummaryBox').innerHTML = `
+          <div><strong>Applicant Name:</strong> ${a.name}</div>
+          <div><strong>Date of Birth:</strong> ${a.dob || '2005-04-12'}</div>
+          <div><strong>Parent/Guardian:</strong> ${a.guardian || 'Parent'}</div>
+          <div><strong>Application Ref ID:</strong> ${a.id}</div>
+          <div><strong>Contact Email:</strong> ${a.email}</div>
+          <div><strong>Contact Phone:</strong> ${a.phone}</div>
+          <div><strong>Applied Course:</strong> ${a.course}</div>
+          <div><strong>Preferred Center:</strong> ${a.branch}</div>
+          <div><strong>Application Date:</strong> ${a.date}</div>
+          <div><strong>Track Credentials:</strong> User ID: <code>${a.id}</code> | Temp Pass: <code>${a.temp_password}</code></div>
+        `;
+
+        // Documents Desk
+        document.getElementById('appDocsListBox').innerHTML = `
+          <div style="margin-bottom:0.8rem;"><i class="fas fa-id-card" style="color:#FFB300;"></i> <strong>Identity Proof:</strong> ${a.id_proof || 'Aadhaar Card #8821-4412-9901'}</div>
+          <div style="margin-bottom:0.8rem;"><i class="fas fa-portrait" style="color:#10B981;"></i> <strong>Passport Photo Reference:</strong> ${a.photo_avatar || '/static/images/logo.jpg'}</div>
+          <div style="margin-bottom:0.8rem;"><i class="fas fa-certificate" style="color:#3B82F6;"></i> <strong>Prior Music/Academic Cert:</strong> ${a.cert_doc || 'Trinity Grade 2 Piano Marksheet'}</div>
+        `;
+
+        // Pre-fill edit modal
+        if (document.getElementById('upGuardian')) document.getElementById('upGuardian').value = a.guardian || '';
+        if (document.getElementById('upPhone')) document.getElementById('upPhone').value = a.phone || '';
+        if (document.getElementById('upEmail')) document.getElementById('upEmail').value = a.email || '';
+        if (document.getElementById('upIdProof')) document.getElementById('upIdProof').value = a.id_proof || '';
+        if (document.getElementById('upPhotoAvatar')) document.getElementById('upPhotoAvatar').value = a.photo_avatar || '';
+        if (document.getElementById('upCertDoc')) document.getElementById('upCertDoc').value = a.cert_doc || '';
+
+        if (document.getElementById('newUserIDVal')) document.getElementById('newUserIDVal').value = a.id;
+        if (document.getElementById('newAvatarVal')) document.getElementById('newAvatarVal').value = a.avatar || '/static/images/logo.jpg';
+
+        // Branch
+        const b = data.branch;
+        document.getElementById('branchNameTitle').innerText = b.name;
+        document.getElementById('branchAddrText').innerText = `${b.address} • Phone: ${b.phone}`;
+        let facHtml = '';
+        (b.facilities || []).forEach(f => {
+          facHtml += `<span class="facility-pill"><i class="fas fa-check" style="color:#FFB300;"></i> ${f}</span>`;
+        });
+        document.getElementById('branchFacilitiesGrid').innerHTML = facHtml;
+
+      } catch (err) {
+        window.location.href = '/login';
+      }
+    }
+
+    function switchTab(tabName, el) {
+      document.querySelectorAll('.applicant-nav-item').forEach(i => i.classList.remove('active'));
+      if (el && el.closest('.applicant-nav-item')) el.closest('.applicant-nav-item').classList.add('active');
+      ['tracker', 'details', 'campus', 'checklist'].forEach(t => {
+        const tabEl = document.getElementById(`tab-${t}`);
+        if (tabEl) tabEl.style.display = t === tabName ? 'block' : 'none';
+      });
+      const titles = { 'tracker': 'Admission Tracker', 'details': 'Application Summary', 'campus': 'Branch & Facilities', 'checklist': 'Enrollment Document Checklist' };
+      document.getElementById('tabTitleText').innerText = titles[tabName] || 'Applicant Desk';
+    }
+
+    function initModals() {
+      document.querySelectorAll('.modal-close').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('active'));
+        });
+      });
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('active'); }
+
+    function initForms() {
+      /* Update Profile & Docs Form */
+      const upForm = document.getElementById('updateProfileDocsForm');
+      if (upForm) {
+        upForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const payload = {
+            guardian: document.getElementById('upGuardian').value,
+            phone: document.getElementById('upPhone').value,
+            email: document.getElementById('upEmail').value,
+            id_proof: document.getElementById('upIdProof').value,
+            photo_avatar: document.getElementById('upPhotoAvatar').value,
+            cert_doc: document.getElementById('upCertDoc').value
+          };
+          try {
+            const res = await fetch('/api/applicant/update-profile', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            showToast(data.message, 'success');
+            document.getElementById('updateDocsModal').classList.remove('active');
+            loadApplicantData();
+          } catch (err) { showToast("Error updating details.", 'error'); }
+        });
+      }
+
+      /* Update Security Credentials & Avatar Form */
+      document.getElementById('changePassForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const new_user_id = document.getElementById('newUserIDVal').value.trim();
+        const new_password = document.getElementById('newPassVal').value.trim();
+        const avatar = document.getElementById('newAvatarVal').value.trim();
+
+        try {
+          if (new_user_id || new_password) {
+            const res = await fetch('/api/user/update-credentials', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ new_user_id, new_password })
+            });
+            const data = await res.json();
+            if (!res.ok) { showToast(data.message, 'error'); return; }
+          }
+
+          if (avatar) {
+            await fetch('/api/user/update-avatar', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ avatar })
+            });
+          }
+
+          showToast("Credentials & Avatar updated successfully!", 'success');
+          document.getElementById('changePassModal').classList.remove('active');
+          loadApplicantData();
+        } catch (err) { showToast("Error updating credentials.", 'error'); }
+      });
+    }
+
+    function applicantLogout() {
+      fetch('/api/logout', { method: 'POST' }).then(() => {
+        showToast("Logged out of Applicant Desk", 'info');
+        setTimeout(() => window.location.href = '/login', 500);
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faculty Portal Dashboard | Rhythms College of Fine Arts</title>
+  <link rel="icon" type="image/jpg" href="{{ url_for('static', filename='images/logo.jpg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  <style>
+    .faculty-body { background: #0F172A; color: #F8FAFC; min-height: 100vh; font-family: 'Plus Jakarta Sans', sans-serif; }
+    .faculty-dashboard-layout { display: flex; min-height: 100vh; }
+    .faculty-sidebar { width: 260px; background: #1E293B; border-right: 1px solid #334155; padding: 1.5rem; display: flex; flex-direction: column; justify-content: space-between; }
+    .faculty-nav { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1.5rem; }
+    .faculty-nav-item a { display: flex; align-items: center; gap: 0.8rem; padding: 0.8rem 1rem; border-radius: 8px; font-weight: 600; font-size: 0.9rem; color: #94A3B8; transition: all 0.2s; }
+    .faculty-nav-item.active a, .faculty-nav-item a:hover { background: #D32F2F; color: white; }
+    
+    .faculty-main { flex: 1; padding: 2rem; overflow-y: auto; background: #0F172A; }
+    .faculty-topbar { display: flex; align-items: center; justify-content: space-between; background: #1E293B; border: 1px solid #334155; border-radius: 12px; padding: 1rem 1.5rem; margin-bottom: 2rem; }
+    
+    .faculty-card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.2rem; margin-bottom: 2rem; }
+    .faculty-stat-card { background: #1E293B; border: 1px solid #334155; border-radius: 12px; padding: 1.2rem; display: flex; align-items: center; gap: 1rem; }
+    .faculty-stat-icon { width: 44px; height: 44px; border-radius: 10px; background: rgba(255,179,0,0.15); color: #FFB300; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+    
+    .faculty-table-wrapper { background: #1E293B; border: 1px solid #334155; border-radius: 12px; overflow: hidden; margin-top: 1.5rem; }
+    .faculty-table { width: 100%; border-collapse: collapse; text-align: left; }
+    .faculty-table th { background: #0F172A; color: #94A3B8; padding: 0.9rem 1.1rem; font-size: 0.8rem; text-transform: uppercase; font-weight: 700; border-bottom: 1px solid #334155; }
+    .faculty-table td { padding: 0.9rem 1.1rem; border-bottom: 1px solid #334155; font-size: 0.88rem; color: #E2E8F0; }
+    
+    .password-wrapper { position: relative; }
+    .password-toggle-eye { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); cursor: pointer; color: #94A3B8; }
+  </style>
+</head>
+<body class="faculty-body">
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <div class="faculty-dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="faculty-sidebar">
+      <div>
+        <div style="display: flex; align-items: center; gap: 0.8rem;">
+          <img src="{{ url_for('static', filename='images/logo.jpg') }}" alt="Logo" style="height: 40px; border-radius: 50%;">
+          <div>
+            <h4 style="color: white; font-size: 1rem;">Rhythms College</h4>
+            <span style="color: #FFB300; font-size: 0.72rem; font-weight: 700;">FACULTY PORTAL</span>
+          </div>
+        </div>
+
+        <ul class="faculty-nav">
+          <li class="faculty-nav-item active"><a href="javascript:void(0)" onclick="switchTab('overview', this)"><i class="fas fa-chart-pie"></i> Overview</a></li>
+          <li class="faculty-nav-item"><a href="javascript:void(0)" onclick="switchTab('roster', this)"><i class="fas fa-user-graduate"></i> My Student Roster</a></li>
+          <li class="faculty-nav-item"><a href="javascript:void(0)" onclick="switchTab('schedule', this)"><i class="fas fa-calendar-alt"></i> Batch Timetable</a></li>
+          <li class="faculty-nav-item"><a href="javascript:void(0)" onclick="switchTab('evaluations', this)"><i class="fas fa-edit"></i> Grade & Remarks</a></li>
+          <li class="faculty-nav-item"><a href="javascript:void(0)" onclick="openModal('changePassModal')"><i class="fas fa-key"></i> Security Settings</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <a href="/" target="_blank" class="btn btn-outline-white" style="width: 100%; margin-bottom: 0.8rem;">
+          <i class="fas fa-external-link-alt"></i> Main Website
+        </a>
+        <button class="btn btn-outline" style="width: 100%; border-color: #EF4444; color: #EF4444;" onclick="facultyLogout()">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="faculty-main">
+      <div class="faculty-topbar">
+        <div>
+          <h3 id="tabTitleText" style="color: white; font-size: 1.4rem;">Faculty Dashboard Overview</h3>
+          <span id="facultyWelcomeSub" style="color: #94A3B8; font-size: 0.85rem;">Welcome Guru Ramanathan</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 1rem;">
+          <div style="display: flex; align-items: center; gap: 0.7rem; background: rgba(255,255,255,0.05); padding: 0.3rem 0.8rem; border-radius: 99px; border: 1px solid #334155;">
+            <img id="facTopAvatar" src="{{ url_for('static', filename='images/logo.jpg') }}" alt="Avatar" style="width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid #FFB300;">
+            <span id="facTopName" style="color: white; font-weight: 700; font-size: 0.85rem;">Faculty</span>
+          </div>
+          <span style="background: rgba(16,185,129,0.15); color: #10B981; padding: 0.38rem 0.9rem; border-radius: 99px; font-weight: 700; font-size: 0.82rem;">
+            <i class="fas fa-check-circle"></i> Faculty ID: <span id="facHeaderID">FAC-101</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- TAB 1: OVERVIEW -->
+      <div id="tab-overview">
+        <div class="faculty-card-grid">
+          <div class="faculty-stat-card">
+            <div class="faculty-stat-icon"><i class="fas fa-users"></i></div>
+            <div><h3 id="statStudentCount" style="color: white; font-size: 1.6rem;">0</h3><p style="color: #94A3B8; font-size: 0.78rem;">Assigned Students</p></div>
+          </div>
+          <div class="faculty-stat-card">
+            <div class="faculty-stat-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+            <div><h3 id="statBatchCount" style="color: white; font-size: 1.6rem;">2</h3><p style="color: #94A3B8; font-size: 0.78rem;">Active Batches</p></div>
+          </div>
+          <div class="faculty-stat-card">
+            <div class="faculty-stat-icon"><i class="fas fa-music"></i></div>
+            <div><h3 id="facDeptText" style="color: white; font-size: 1.1rem; line-height: 1.3;">Carnatic Vocal</h3><p style="color: #94A3B8; font-size: 0.78rem;">Department</p></div>
+          </div>
+        </div>
+
+        <div style="background: #1E293B; border: 1px solid #334155; border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem;">
+          <h4 style="color: #FFB300; margin-bottom: 0.8rem;"><i class="fas fa-bullhorn"></i> Academic Board Announcement</h4>
+          <p style="color: #E2E8F0; font-size: 0.9rem; line-height: 1.6;">
+            Mid-term practical evaluations for Trinity College & KSEEB diploma batches start next month. Please ensure attendance logs and evaluation remarks are updated for all assigned students.
+          </p>
+        </div>
+      </div>
+
+      <!-- TAB 2: MY STUDENT ROSTER -->
+      <div id="tab-roster" style="display: none;">
+        <h4 style="color: white; margin-bottom: 1rem;">Assigned Students Roster</h4>
+        <div class="faculty-table-wrapper">
+          <table class="faculty-table">
+            <thead>
+              <tr><th>Student ID</th><th>Student Name</th><th>Enrolled Course</th><th>Branch</th><th>Attendance</th><th>Action Controls</th></tr>
+            </thead>
+            <tbody id="studentRosterBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 3: BATCH TIMETABLE -->
+      <div id="tab-schedule" style="display: none;">
+        <h4 style="color: white; margin-bottom: 1rem;">Upcoming Class Schedules</h4>
+        <div id="scheduleGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;"></div>
+      </div>
+
+      <!-- TAB 4: EVALUATIONS & REMARKS -->
+      <div id="tab-evaluations" style="display: none;">
+        <div style="background: #1E293B; border: 1px solid #334155; border-radius: 12px; padding: 1.8rem; max-width: 600px;">
+          <h4 style="color: white; margin-bottom: 1.5rem;"><i class="fas fa-edit" style="color: #FFB300;"></i> Submit Student Grade & Remarks</h4>
+          <form id="evaluationForm">
+            <div class="form-group">
+              <label style="color: #E2E8F0;">Select Student</label>
+              <select id="evalStudentSelect" style="background: #0F172A; color: white; border-color: #334155;"></select>
+            </div>
+            <div class="form-group">
+              <label style="color: #E2E8F0;">Attendance Percentage</label>
+              <input type="text" id="evalAttendanceVal" placeholder="e.g. 98%" required style="background: #0F172A; color: white; border-color: #334155;">
+            </div>
+            <div class="form-group">
+              <label style="color: #E2E8F0;">Faculty Assessment & Performance Notes</label>
+              <textarea id="evalRemarksVal" rows="4" placeholder="Excellent ragam pitch accuracy..." required style="background: #0F172A; color: white; border-color: #334155;"></textarea>
+            </div>
+            <button type="submit" class="btn btn-gold" style="width: 100%;"><i class="fas fa-save"></i> Save Student Assessment</button>
+          </form>
+      <!-- FOOTER -->
+      <footer style="margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid #334155; text-align: center; color: #94A3B8; font-size: 0.85rem;">
+        <p>© 2026 Rhythms College of Fine Arts. All copyrights reserved to Rhythms.</p>
+      </footer>
+    </main>
+  </div>
+
+  <!-- SECURITY & CREDENTIALS CUSTOMIZATION MODAL -->
+  <div id="changePassModal" class="modal-backdrop">
+    <div class="modal-box" style="background: #1E293B; color: white;">
+      <button class="modal-close" style="color: white;"><i class="fas fa-times"></i></button>
+      <h3 style="font-size: 1.6rem; color: white; margin-bottom: 1.5rem;">Security & Credentials Settings</h3>
+      <form id="changePassForm">
+        <div class="form-group">
+          <label style="color: #E2E8F0;">User ID / Faculty ID</label>
+          <input type="text" id="newUserIDVal" placeholder="Current User ID" style="background: #0F172A; border-color: #334155; color: white;">
+        </div>
+        <div class="form-group">
+          <label style="color: #E2E8F0;">New Password</label>
+          <input type="password" id="newPassVal" placeholder="New Password" style="background: #0F172A; border-color: #334155; color: white;">
+        </div>
+        <div class="form-group">
+          <label style="color: #E2E8F0;">Profile Avatar Image URL</label>
+          <input type="text" id="newAvatarVal" placeholder="/static/images/logo.jpg" style="background: #0F172A; border-color: #334155; color: white;">
+        </div>
+        <button type="submit" class="btn btn-gold" style="width: 100%; margin-top: 1rem;"><i class="fas fa-save"></i> Save Credentials & Avatar</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    let facData = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadFacultyData();
+      initModals();
+      initForms();
+    });
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.innerText = message;
+      container.appendChild(toast);
+      setTimeout(() => toast.classList.add('show'), 30);
+      setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 300); }, 2000);
+    }
+
+    async function loadFacultyData() {
+      try {
+        const res = await fetch('/api/faculty/data');
+        if (!res.ok) { window.location.href = '/login'; return; }
+        const data = await res.json();
+        facData = data;
+
+        document.getElementById('facultyWelcomeSub').innerText = `Welcome ${data.faculty.name} (${data.faculty.dept})`;
+        document.getElementById('facHeaderID').innerText = data.faculty.id;
+        document.getElementById('facTopName').innerText = data.faculty.name;
+        if (data.faculty.avatar) document.getElementById('facTopAvatar').src = data.faculty.avatar;
+        document.getElementById('statStudentCount').innerText = data.students.length;
+        document.getElementById('facDeptText').innerText = data.faculty.dept;
+
+        if (document.getElementById('newUserIDVal')) document.getElementById('newUserIDVal').value = data.faculty.id;
+        if (document.getElementById('newAvatarVal')) document.getElementById('newAvatarVal').value = data.faculty.avatar || '/static/images/logo.jpg';
+
+        // Populate Roster
+        const rosterBody = document.getElementById('studentRosterBody');
+        let rosterHtml = '';
+        let selectOptions = '';
+        data.students.forEach(s => {
+          rosterHtml += `
+            <tr>
+              <td><strong style="color:#FFB300;">${s.id}</strong></td>
+              <td><strong>${s.name}</strong><br><small style="color:#94A3B8;">${s.email}</small></td>
+              <td>${s.course}</td>
+              <td>${s.branch}</td>
+              <td><strong style="color:#10B981;">${s.attendance}</strong></td>
+              <td>
+                <button class="btn btn-gold" style="padding:0.2rem 0.6rem; font-size:0.75rem;" onclick="quickUpdateAttendance('${s.id}')">
+                  <i class="fas fa-check"></i> Update Log
+                </button>
+              </td>
+            </tr>
+          `;
+          selectOptions += `<option value="${s.id}">${s.name} (${s.id})</option>`;
+        });
+        if (rosterBody) rosterBody.innerHTML = rosterHtml || '<tr><td colspan="6">No students assigned to your department roster yet.</td></tr>';
+
+        const sel = document.getElementById('evalStudentSelect');
+        if (sel) sel.innerHTML = selectOptions;
+
+        // Populate Schedule
+        const schedGrid = document.getElementById('scheduleGrid');
+        let schedHtml = '';
+        data.schedules.forEach(sc => {
+          schedHtml += `
+            <div style="background:#1E293B; border:1px solid #334155; border-radius:12px; padding:1.5rem;">
+              <span style="color:#FFB300; font-size:0.75rem; font-weight:700; text-transform:uppercase;">${sc.batch}</span>
+              <h4 style="color:white; margin:0.4rem 0;">${sc.course}</h4>
+              <p style="color:#94A3B8; font-size:0.85rem;"><i class="fas fa-clock"></i> ${sc.timing}</p>
+              <p style="color:#94A3B8; font-size:0.85rem;"><i class="fas fa-map-marker-alt"></i> ${sc.branch} (${sc.room})</p>
+              <button class="btn btn-primary" style="width:100%; margin-top:1rem;" onclick="showToast('Launching Virtual Jam Room & Session Desk...', 'info')">
+                <i class="fas fa-video"></i> Start Session Desk
+              </button>
+            </div>
+          `;
+        });
+        if (schedGrid) schedGrid.innerHTML = schedHtml;
+
+      } catch (err) {
+        window.location.href = '/login';
+      }
+    }
+
+    function switchTab(tabName, el) {
+      document.querySelectorAll('.faculty-nav-item').forEach(i => i.classList.remove('active'));
+      if (el && el.closest('.faculty-nav-item')) el.closest('.faculty-nav-item').classList.add('active');
+      ['overview', 'roster', 'schedule', 'evaluations'].forEach(t => {
+        const tabEl = document.getElementById(`tab-${t}`);
+        if (tabEl) tabEl.style.display = t === tabName ? 'block' : 'none';
+      });
+      const titles = { 'overview': 'Faculty Dashboard Overview', 'roster': 'Assigned Student Roster', 'schedule': 'Weekly Batch Timetable', 'evaluations': 'Student Progress & Grading Desk' };
+      document.getElementById('tabTitleText').innerText = titles[tabName] || 'Faculty Desk';
+    }
+
+    function initModals() {
+      document.querySelectorAll('.modal-close').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('active'));
+        });
+      });
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('active'); }
+
+    function initForms() {
+      /* Update Credentials & Avatar Form */
+      document.getElementById('changePassForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const new_user_id = document.getElementById('newUserIDVal').value.trim();
+        const new_password = document.getElementById('newPassVal').value.trim();
+        const avatar = document.getElementById('newAvatarVal').value.trim();
+
+        try {
+          if (new_user_id || new_password) {
+            const res = await fetch('/api/user/update-credentials', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ new_user_id, new_password })
+            });
+            const data = await res.json();
+            if (!res.ok) { showToast(data.message, 'error'); return; }
+          }
+
+          if (avatar) {
+            await fetch('/api/user/update-avatar', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ avatar })
+            });
+          }
+
+          showToast("Credentials & Avatar updated successfully!", 'success');
+          document.getElementById('changePassModal').classList.remove('active');
+          loadFacultyData();
+        } catch (err) { showToast("Error updating credentials.", 'error'); }
+      });
+
+      const evalForm = document.getElementById('evalSubmitForm');
+      if (evalForm) {
+        evalForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const student_id = document.getElementById('evalStudentSelect').value;
+          const grade = document.getElementById('evalGradeVal').value;
+          const remarks = document.getElementById('evalRemarksVal').value;
+
+          try {
+            const res = await fetch('/api/faculty/update-student', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ student_id, grade, remarks })
+            });
+            const data = await res.json();
+            showToast(data.message, 'success');
+            evalForm.reset();
+            loadFacultyData();
+          } catch (err) { showToast("Error submitting evaluation.", 'error'); }
+        });
+      }
+    }
+
+    async function quickUpdateAttendance(stdId) {
+      try {
+        const res = await fetch('/api/faculty/update-student', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ student_id: stdId, attendance: '98%' })
+        });
+        const data = await res.json();
+        showToast(`Attendance updated for ${stdId}`, 'success');
+        loadFacultyData();
+      } catch (err) { showToast("Error updating attendance.", 'error'); }
+    }
+
+    function facultyLogout() {
+      fetch('/api/logout', { method: 'POST' }).then(() => {
+        showToast("Logged out of Faculty Desk", 'info');
+        setTimeout(() => window.location.href = '/login', 500);
+      });
+    }
+  </script>
+</body>
+</html>
